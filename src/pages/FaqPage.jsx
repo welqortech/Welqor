@@ -47,8 +47,8 @@ function Question({ item, id, open, onToggle, words }) {
             <Highlight text={item.a} words={words} />
           </p>
           {item.link && (
-            <Link className="fq-q__link" to={item.link.to}>
-              {item.link.label} &rarr;
+            <Link className="h-link" to={item.link.to}>
+              {item.link.label}
             </Link>
           )}
         </div>
@@ -101,7 +101,8 @@ export default function FaqPage() {
     const chip = document.querySelector(`.fq-nav a[href="#fq-${active}"]`);
     const row = chip?.closest('ol');
     if (!chip || !row || row.scrollWidth <= row.clientWidth) return;
-    row.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
+    const edge = parseFloat(getComputedStyle(row).paddingLeft);
+    row.scrollTo({ left: chip.offsetLeft - edge, behavior: 'smooth' });
   }, [active]);
 
   const toggle = (key) =>
@@ -121,18 +122,12 @@ export default function FaqPage() {
   return (
     <main className="page faq-page" id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: FAQ_SCHEMA }} />
-      <section className="fq-hero">
-        <div className="fq-hero__inner wrap">
-          <div className="fq-hero__copy">
-            <p className="eyebrow">FAQs</p>
-            <h1 className="display">
-              Questions, <em>answered.</em>
-            </h1>
-            <p className="fq-hero__lede">
-              {TOTAL} straight answers about cost, timelines, ownership, AI and support. Search, or
-              browse by section.
-            </p>
-          </div>
+      <section className="p-hero">
+        <div className="wrap">
+          <h1 className="p-title">Questions, answered.</h1>
+          <p className="p-lede">
+            {TOTAL} straight answers about cost, timelines, ownership, AI and support.
+          </p>
           <div className="fq-search">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -144,7 +139,7 @@ export default function FaqPage() {
             <input
               id="faq-q"
               type="search"
-              placeholder="Try “invoice”, “hosting” or “AI”"
+              placeholder="Try “invoice”"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
@@ -156,7 +151,7 @@ export default function FaqPage() {
             )}
           </div>
           <p className="fq-search__count" aria-live="polite">
-            {searching ? `${found} of ${TOTAL} questions match` : `${FAQ_GROUPS.length} sections · ${TOTAL} questions`}
+            {searching ? `${found} of ${TOTAL} questions match` : 'Search, or browse by section.'}
           </p>
         </div>
       </section>
@@ -164,7 +159,7 @@ export default function FaqPage() {
       <div className="fq-body wrap">
         <nav className="fq-nav" aria-label="FAQ sections">
           <ol>
-            {FAQ_GROUPS.map((g, i) => {
+            {FAQ_GROUPS.map((g) => {
               const hit = groups.find((x) => x.id === g.id);
               const count = hit ? hit.matches.length : 0;
               return (
@@ -174,44 +169,40 @@ export default function FaqPage() {
                     aria-current={!searching && active === g.id ? 'true' : undefined}
                     className={searching && !count ? 'is-empty' : undefined}
                   >
-                    <span className="fq-nav__n">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="fq-nav__label">{g.label}</span>
-                    <span className="fq-nav__count">{searching ? count : g.items.length}</span>
+                    {g.label}
+                    {searching && <span> ({count})</span>}
                   </a>
                 </li>
               );
             })}
           </ol>
-          <Link className="fq-ask" to="/contact?topic=hello">
-            <span className="fq-ask__title">Can’t find your question?</span>
-            <span className="fq-ask__text">We reply within one working day.</span>
-            <span className="fq-ask__go">
-              Ask us <span aria-hidden="true">&rarr;</span>
-            </span>
-          </Link>
+          <p className="fq-ask">
+            Can’t find your question? We reply within one working day.
+            <Link className="h-link" to="/contact?topic=hello">
+              Ask us
+            </Link>
+          </p>
         </nav>
 
         <div className="fq-sections">
           {groups.length === 0 && (
             <div className="fq-empty">
               <p>Nothing matches “{query}”.</p>
-              <Link to="/contact?topic=hello">Ask us directly &rarr;</Link>
+              <Link className="h-link" to="/contact?topic=hello">
+                Ask us directly
+              </Link>
             </div>
           )}
 
           {groups.map((g) => {
-            const index = FAQ_GROUPS.findIndex((x) => x.id === g.id);
             const limit = searching ? g.matches.length : shown[g.id];
             const visible = g.matches.slice(0, limit);
             const left = g.matches.length - visible.length;
             return (
               <section className="fq-section" id={`fq-${g.id}`} key={g.id}>
                 <header className="fq-section__head">
-                  <span className="fq-section__n">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h2>{g.label}</h2>
-                    <p>{g.blurb}</p>
-                  </div>
+                  <h2>{g.label}</h2>
+                  <p>{g.blurb}</p>
                 </header>
 
                 <ul className="fq-list">
@@ -231,25 +222,14 @@ export default function FaqPage() {
                 </ul>
 
                 {!searching && g.matches.length > STEP && (
-                  <div className="fq-more">
-                    <div className="fq-more__bar" aria-hidden="true">
-                      <span style={{ '--p': visible.length / g.matches.length }} />
-                    </div>
-                    <span className="fq-more__count">
-                      {visible.length} of {g.matches.length}
-                    </span>
-                    {left > 0 ? (
-                      <button type="button" onClick={() => more(g.id, g.matches.length)}>
-                        Show {Math.min(STEP, left)} more
-                        <span aria-hidden="true">+</span>
-                      </button>
-                    ) : (
-                      <button type="button" className="is-less" onClick={() => fewer(g.id)}>
-                        Show fewer
-                        <span aria-hidden="true">−</span>
-                      </button>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    className="wk-text fq-more"
+                    onClick={() => (left > 0 ? more(g.id, g.matches.length) : fewer(g.id))}
+                  >
+                    {left > 0 ? `Show ${Math.min(STEP, left)} more` : 'Show fewer'}
+                    <span className="sr-only"> questions about {g.label.toLowerCase()}</span>
+                  </button>
                 )}
               </section>
             );
@@ -257,14 +237,15 @@ export default function FaqPage() {
         </div>
       </div>
 
-      <NextStep
-        variant="split"
-        tone="white"
-        doors={[
-          { kicker: 'Already a client', title: 'Get help with something live', label: 'Support Centre', to: '/support' },
-          { kicker: 'Still wondering', title: 'Ask us directly', label: 'Connect with Welqor', to: '/contact?topic=hello' },
-        ]}
-      />
+      <div className="p-band">
+        <NextStep
+          title="Still wondering?"
+          text="Ask us directly. We reply within one working day."
+          label="Connect with Welqor"
+          to="/contact?topic=hello"
+          second={{ label: 'Get help with something live', to: '/support' }}
+        />
+      </div>
     </main>
   );
 }

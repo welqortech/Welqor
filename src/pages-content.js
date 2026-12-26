@@ -8,7 +8,7 @@
 export const ABOUT = {
   // The company at a glance (the "The studio" section).
   studio: [
-    { label: 'Based in', value: 'Coimbatore, Tamil Nadu' },
+    { label: 'Who we work with', value: 'Businesses, schools and hospitals across India' },
     { label: 'Founders', value: 'Kavinkumar B and Kavinkumar P' },
     { label: 'What we build', value: 'Websites, web and mobile apps, custom software, AI and automation' },
     { label: 'How we work', value: 'Fixed quotes, a working build at every milestone, code you own' },

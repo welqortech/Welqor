@@ -1,141 +1,428 @@
-// Small, animated product previews for the Projects bento on the home page.
-// Pure HTML and CSS (styles in HomeProjects.css); decorative only.
+// Pictures of the projects. Yaazhmugai and Agaram are real screens of the two
+// sites (src/images). The others are drawn in HTML and SVG so they stay
+// sharp at any size; their names, files and dates are sample data.
+// Decorative only: every use is hidden from screen readers.
+import agaramHome from '../images/agaram-home.webp';
+import agaramPhone from '../images/agaram-phone.webp';
+import shopHome from '../images/yaazhmugai-home.webp';
+import shopProduct from '../images/yaazhmugai-product.webp';
+import shopSalwar from '../images/yaazhmugai-salwar.webp';
 
-function Vault() {
-  const files = [
-    { name: 'GA-drawing_rev4.pdf', tag: 'Engineering', locked: true },
-    { name: 'Supplier-contract.pdf', tag: 'Legal', locked: true },
-    { name: 'Assembly-spec.pdf', tag: 'Production', locked: false },
-    { name: 'QC-report_Q3.pdf', tag: 'Quality', locked: true },
-  ];
-  const log = [
-    ['R. Kumar', 'viewed', 'GA-drawing'],
-    ['Admin', 'changed access', 'Contract'],
-    ['S. Devi', 'downloaded', 'Spec'],
-  ];
-  return (
-    <div className="pa pa--vault">
-      <div className="pa-win">
-        <div className="pa-win__bar">
-          <i />
-          <i />
-          <i />
-          <span>docvault / drawings</span>
-        </div>
-        <ul className="pa-files">
-          {files.map((f, i) => (
-            <li key={f.name} style={{ '--i': i }}>
-              <span className="pa-files__icon">PDF</span>
-              <span className="pa-files__name">{f.name}</span>
-              <span className="pa-files__tag">{f.tag}</span>
-              <span className={`pa-files__lock${f.locked ? ' is-locked' : ''}`}>
-                <svg viewBox="0 0 24 24">
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d={f.locked ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.5-2'} />
-                </svg>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="pa-log">
-        <p>Audit trail</p>
-        <ul>
-          {log.map(([who, what, file], i) => (
-            <li key={who + what} style={{ '--i': i }}>
-              <b>{who}</b> {what} <em>{file}</em>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="pa-shield">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
-          <path d="m8.5 12 2.5 2.5 4.5-5" />
-        </svg>
-      </div>
-    </div>
-  );
-}
+const at = (n) => Number(n.toFixed(1));
 
-function Booking() {
-  const langs = ['EN', 'த', 'മ', 'हि'];
-  const slots = ['9:00', '9:30', '10:00', '10:30', '11:00', '11:30', '12:00', '2:00', '2:30'];
-  const taken = new Set([1, 3, 6]);
+/* A DN80 PN16 flange, drawn to its real proportions (1 unit = 1 mm):
+   200 outside, 160 bolt circle, 138 raised face, 8 holes of 18, 20 thick. */
+export function Flange() {
+  const cx = 130;
+  const cy = 128;
+  const holes = Array.from({ length: 8 }, (_, i) => {
+    const a = ((22.5 + i * 45) * Math.PI) / 180;
+    return [at(cx + 80 * Math.cos(a)), at(cy + 80 * Math.sin(a))];
+  });
   return (
-    <div className="pa pa--booking">
-      <div className="pa-card">
-        <div className="pa-card__top">
-          <span className="pa-card__doc">
-            <i />
-            Cardiology · Dr. A
-          </span>
-          <span className="pa-langs">
-            {langs.map((l, i) => (
-              <b key={l} style={{ '--i': i }}>
-                {l}
-              </b>
-            ))}
-          </span>
-        </div>
-        <div className="pa-days">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => (
-            <span key={d} className={i === 2 ? 'is-on' : ''}>
-              {d}
-              <b>{12 + i}</b>
-            </span>
-          ))}
-        </div>
-        <div className="pa-slots">
-          {slots.map((s, i) => (
-            <span key={s} className={taken.has(i) ? 'is-taken' : i === 4 ? 'is-pick' : ''}>
-              {s}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="pa-toast">
-        <span>✓</span>
-        Booked · Wed 11:00
-      </div>
-    </div>
-  );
-}
-
-function Board() {
-  const cols = [
-    { name: 'To do', cards: [70, 50] },
-    { name: 'Doing', cards: [60] },
-    { name: 'Done', cards: [80, 55] },
-  ];
-  return (
-    <div className="pa pa--board">
-      <div className="pa-board">
-        {cols.map((c) => (
-          <div className="pa-col" key={c.name}>
-            <p>
-              {c.name} <span>{c.cards.length}</span>
-            </p>
-            {c.cards.map((w, i) => (
-              <span className="pa-task" key={i} style={{ '--w': `${w}%` }}>
-                <i />
-              </span>
-            ))}
-          </div>
+    <svg className="fl" viewBox="0 0 420 300" fill="none" stroke="currentColor">
+      <g strokeWidth="1.5">
+        <circle cx={cx} cy={cy} r="100" />
+        <circle cx={cx} cy={cy} r="44.5" />
+        {holes.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="9" />
         ))}
-        <span className="pa-task pa-task--fly" style={{ '--w': '62%' }}>
-          <i />
+      </g>
+      <circle cx={cx} cy={cy} r="69" strokeWidth="0.8" />
+      <g strokeWidth="0.6" strokeDasharray="12 3 2 3" opacity="0.75">
+        <circle cx={cx} cy={cy} r="80" />
+        <path d={`M${cx - 114} ${cy}h228M${cx} ${cy - 114}v228M284 ${cy}h52`} />
+      </g>
+
+      {/* side view, cut through the middle */}
+      <g strokeWidth="1.5">
+        <path d="M300 28h20v55.5h-20zM300 172.5h20V228h-20zM300 59h-3v24.5M300 197h-3v-24.5M300 83.5v89M320 83.5v89" />
+      </g>
+      <g strokeWidth="0.5" opacity="0.8">
+        <path d="M300 38l10-10M300 48l20-20M300 58l20-20M300 68l20-20M300 78l20-20M304.5 83.5l15.5-15.5M314.5 83.5l5.5-5.5" />
+        <path d="M300 182.5l10-10M300 192.5l20-20M300 202.5l20-20M300 212.5l20-20M300 222.5l20-20M304.5 228l15.5-15.5M314.5 228l5.5-5.5" />
+      </g>
+
+      {/* dimensions */}
+      <g strokeWidth="0.6">
+        <path d="M322 28h36M322 228h36M352 28v200M300 230v22M320 230v22M286 246h48" />
+        <path d={`M${holes[7][0] + 7} ${holes[7][1] - 6}L238 48h34`} />
+      </g>
+      <g fill="currentColor" stroke="none">
+        <path d="M352 28l-2.5 9h5zM352 228l-2.5-9h5zM300 246l-9-2.5v5zM320 246l9-2.5v5z" />
+        <g className="fl__text">
+          <text x="359" y="131">Ø200</text>
+          <text x="338" y="249">20</text>
+          <text x="240" y="44">8 × Ø18</text>
+          <text x="22" y="284">Flange DN80 PN16</text>
+          <text x="194" y="284">Scale 1:2</text>
+          <text x="284" y="284">Rev 4</text>
+        </g>
+      </g>
+      <path d="M12 268h396M182 268v24M272 268v24M12 292h396V8H12z" strokeWidth="0.8" opacity="0.6" />
+    </svg>
+  );
+}
+
+const FILES = [
+  ['Flange DN80 PN16', 'Rev 4', 'Engineering'],
+  ['Pump housing, front', 'Rev 2', 'Engineering'],
+  ['Impeller, 5 vane', 'Rev 7', 'Production'],
+  ['Drive shaft', 'Rev 3', 'Engineering'],
+  ['Bearing cap', 'Rev 1', 'Production'],
+  ['Coupling guard', 'Rev 2', 'Vendors'],
+  ['Base plate', 'Rev 5', 'Production'],
+  ['Gland follower', 'Rev 1', 'Engineering'],
+  ['Wear ring', 'Rev 3', 'Production'],
+];
+
+/* DocVault on the laptop: folders, files, and the drawing that is open. */
+export function DocVaultScreen() {
+  return (
+    <div className="dv">
+      <div className="dv__side">
+        <strong>DocVault</strong>
+        <span>All files</span>
+        <span className="is-on">Drawings</span>
+        <span>Contracts</span>
+        <span>Quality</span>
+        <span>Shared links</span>
+        <span className="dv__end">Audit trail</span>
+      </div>
+      <div className="dv__list">
+        <div className="dv__top">
+          <strong>Drawings</strong>
+          <span>Search drawings</span>
+        </div>
+        <ul>
+          {FILES.map(([name, rev, who], i) => (
+            <li key={name} className={i === 0 ? 'is-on' : undefined}>
+              <span>{name}</span>
+              <span>{rev}</span>
+              <span>{who}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="dv__open">
+        <Flange />
+        <strong>Flange DN80 PN16</strong>
+        <small>Rev 4, released 12 November</small>
+        <dl>
+          <div>
+            <dt>Engineering</dt>
+            <dd>Can edit</dd>
+          </div>
+          <div>
+            <dt>Production</dt>
+            <dd>Can view</dd>
+          </div>
+          <div>
+            <dt>Vendors</dt>
+            <dd>No access</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+const MORNING = ['9:00', '9:30', '10:00', '10:30', '11:00', '11:30'];
+const EVENING = ['4:00', '4:30', '5:00'];
+const TAKEN = new Set(['9:30', '10:30', '4:00']);
+
+/* The hospital booking app on the phone. */
+export function BookingScreen() {
+  const slots = (list) => (
+    <div className="bk-s__slots">
+      {list.map((t) => (
+        <span key={t} className={TAKEN.has(t) ? 'is-taken' : t === '11:00' ? 'is-on' : undefined}>
+          {t}
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <div className="bk-s">
+      <div className="bk-s__status">
+        <span>10:24</span>
+        <i />
+      </div>
+      <strong className="bk-s__title">Book a visit</strong>
+      <div className="bk-s__who">
+        <span className="is-on">For me</span>
+        <span>For family</span>
+      </div>
+      <div className="bk-s__doc">
+        <i />
+        <span>
+          <strong>Dr. Meera Nair</strong>
+          <small>Cardiology</small>
         </span>
       </div>
-      <div className="pa-ping">
-        <span className="pa-ping__dot" />
-        Task moved to Done
+      <div className="bk-s__days">
+        {[
+          ['Mon', 18],
+          ['Tue', 19],
+          ['Wed', 20],
+          ['Thu', 21],
+          ['Fri', 22],
+        ].map(([d, n]) => (
+          <span key={d} className={n === 20 ? 'is-on' : undefined}>
+            {d}
+            <b>{n}</b>
+          </span>
+        ))}
+      </div>
+      <small className="bk-s__part">Morning</small>
+      {slots(MORNING)}
+      <small className="bk-s__part">Evening</small>
+      {slots(EVENING)}
+      <span className="bk-s__go">Confirm booking</span>
+    </div>
+  );
+}
+
+const DEPARTMENTS = [
+  ['Computer Science', 12, 14],
+  ['Electronics', 9, 12],
+  ['Mechanical', 8, 11],
+  ['Civil', 5, 8],
+  ['Exam cell', 4, 6],
+];
+
+/* TaskFlow on the tablet: the principal's view of the week. */
+export function TaskFlowScreen() {
+  return (
+    <div className="tf">
+      <small>TaskFlow</small>
+      <strong className="tf__title">This week</strong>
+      <p className="tf__sum">
+        <b>38</b> of 51 tasks done
+      </p>
+      <ul className="tf__depts">
+        {DEPARTMENTS.map(([name, done, all]) => (
+          <li key={name}>
+            <span>{name}</span>
+            <span>
+              {done}/{all}
+            </span>
+            <i style={{ '--v': `${Math.round((done / all) * 100)}%` }} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ---------------- Pictures for the project stage ---------------- */
+
+/* A phone with a real screen on it. */
+function Phone({ src }) {
+  return (
+    <div className="pa-phone">
+      <img src={src} alt="" width="624" height="1350" loading="lazy" decoding="async" />
+    </div>
+  );
+}
+
+/* Three phones; the middle one stands taller. */
+function Shop() {
+  return (
+    <div className="pa-shop">
+      <Phone src={shopProduct} />
+      <Phone src={shopHome} />
+      <Phone src={shopSalwar} />
+    </div>
+  );
+}
+
+/* The same home page on a computer and on a phone. */
+function School() {
+  return (
+    <div className="pa-school">
+      <div className="pa-school__wide">
+        <img src={agaramHome} alt="" width="2176" height="1360" loading="lazy" decoding="async" />
+      </div>
+      <Phone src={agaramPhone} />
+    </div>
+  );
+}
+
+function Vault() {
+  return (
+    <div className="pa-vault">
+      <div className="pa-vault__sheet">
+        <Flange />
+      </div>
+      <div className="pa-access">
+        <strong>Who can open this</strong>
+        <ul>
+          <li>
+            <span>Engineering</span>
+            <span>Can edit</span>
+          </li>
+          <li>
+            <span>Production</span>
+            <span>Can view</span>
+          </li>
+          <li className="is-off">
+            <span>Vendors</span>
+            <span>No access</span>
+          </li>
+        </ul>
+        <p>
+          <span>10:42</span> R. Kumar opened Rev 4
+        </p>
+        <p>
+          <span>10:15</span> S. Devi downloaded Rev 4
+        </p>
+        <p>
+          <span>09:58</span> Rev 3 was archived
+        </p>
       </div>
     </div>
   );
 }
 
-const ARTS = { vault: Vault, booking: Booking, board: Board };
+const MESSAGES = [
+  ['Mon 18, 9:12 AM', 'You are booked with Dr. Meera Nair on Wednesday at 11:00 AM.'],
+  ['Tue 19, 6:00 PM', 'Your visit is tomorrow at 11:00 AM. Reply 1 to change the time.'],
+  ['Tue 19, 6:04 PM', 'Done. You are now booked for Thursday at 10:00 AM.'],
+];
+
+/* The booking app, and the messages one patient gets around it. */
+function Booking() {
+  return (
+    <div className="pa-booking">
+      <div className="pa-phone">
+        <div className="pa-booking__screen">
+          <div>
+            <BookingScreen />
+          </div>
+        </div>
+      </div>
+      <ul className="pa-notes">
+        {MESSAGES.map(([when, text]) => (
+          <li key={when}>
+            <span>{when}</span>
+            <strong>{text}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const BOARD = [
+  ['To do', [['Lab stock check', 'Electronics'], ['Bus route list', 'Office'], ['Alumni day invites', 'Office'], ['ID card reprints', 'Office'], ['Fee receipts', 'Office']]],
+  ['Doing', [['Internal marks, CSE\u00a0B', 'Computer Science'], ['Library audit', 'Library'], ['Timetable draft', 'Mechanical'], ['Project reviews', 'Electronics'], ['Seminar hall list', 'Civil']]],
+  ['Done', [['Hall tickets', 'Exam cell'], ['Workshop roster', 'Mechanical'], ['Survey camp bus', 'Civil'], ['Question papers', 'Exam cell'], ['Lab manuals', 'Electronics']]],
+];
+
+function Board() {
+  return (
+    <div className="pa-board">
+      {BOARD.map(([name, cards]) => (
+        <div key={name}>
+          <strong>{name}</strong>
+          {cards.map(([task, dept]) => (
+            <p key={task}>
+              {task}
+              <span>{dept}</span>
+            </p>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Heights of the sound wave, in percent.
+const WAVE = [18, 34, 58, 30, 72, 96, 54, 80, 40, 66, 100, 62, 36, 78, 50, 88, 44, 26, 60, 34, 70, 42, 22, 48, 28, 14];
+
+/* Voizon: one question of a practice interview. */
+function Voice() {
+  return (
+    <div className="pa-voice">
+      <div className="pa-voice__room">
+        <div className="pa-voice__bar">
+          <strong>Voizon</strong>
+          <span>Question 3 of 8</span>
+        </div>
+        <p className="pa-voice__ask">Tell me about a bug that took you days to find.</p>
+        <div className="pa-voice__wave">
+          {WAVE.map((h, i) => (
+            <i key={i} style={{ height: `${h}%` }} />
+          ))}
+          <span>Listening</span>
+        </div>
+        <p className="pa-voice__said">
+          Our cart kept emptying itself, but only on some phones. So I read the logs for one of those
+          phones, line by line, and found that <span>two tabs were saving over each other.</span>
+        </p>
+        <ul className="pa-voice__past">
+          <li>
+            <span>Walk me through your last project.</span>
+            <span>9/10</span>
+          </li>
+          <li>
+            <span>Why do you want this role?</span>
+            <span>7/10</span>
+          </li>
+        </ul>
+      </div>
+      <div className="pa-voice__score">
+        <span>Your answer</span>
+        <strong>
+          8<small>/10</small>
+        </strong>
+        <p>Clear, and in the right order. Say what the fix changed for the customer.</p>
+        <span>Next question</span>
+        <p>What would have caught it sooner?</p>
+      </div>
+    </div>
+  );
+}
+
+const NIGHT = [
+  ['11:42 PM', 'Payment found', 'The shopper had closed the page. The order is confirmed anyway.'],
+  ['11:42 PM', 'Emails sent', 'One to the shopper, one to the store.'],
+  ['11:58 PM', 'Stock freed', 'An order stayed unpaid for 30 minutes. Its 2 pieces are on sale again.'],
+  ['12:16 AM', 'Refund sent', 'A paid order was cancelled. The money is on its way back.'],
+  ['12:41 AM', 'Refund held up', 'Razorpay could not be reached. Trying again in 30 minutes.'],
+  ['1:11 AM', 'Refund sent', 'The second try went through.'],
+];
+
+/* Order automation: one night's work, and the email a shopper gets. */
+function Orders() {
+  return (
+    <div className="pa-orders">
+      <div className="pa-orders__log">
+        <div className="pa-orders__top">
+          <strong>While the store was closed</strong>
+          <span>Checks every minute</span>
+        </div>
+        <ul>
+          {NIGHT.map(([when, what, how]) => (
+            <li key={when + what} className={what === 'Refund held up' ? 'is-late' : undefined}>
+              <span>{when}</span>
+              <strong>{what}</strong>
+              <span>{how}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="pa-orders__mail">
+        <span>To the shopper, 12:17 AM</span>
+        <strong>Your refund is on its way</strong>
+        <p>We’ve refunded ₹1,890. It goes back to the way you paid, usually within 5 to 7 business days.</p>
+      </div>
+    </div>
+  );
+}
+
+const ARTS = { shop: Shop, school: School, voice: Voice, orders: Orders, vault: Vault, booking: Booking, board: Board };
 
 export default function ProjectArt({ kind }) {
   const Art = ARTS[kind];

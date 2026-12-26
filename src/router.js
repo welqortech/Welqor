@@ -17,7 +17,10 @@ function subscribe(callback) {
 
 const normalise = (path) => (path.length > 1 ? path.replace(/\/+$/, '') : path) || '/';
 
-// While pre-rendering at build time there is no window; the build sets the path.
+export const currentPath = () => normalise(window.location.pathname);
+
+// The path the saved HTML was made for: set by the build, which has no window,
+// and by index.js when React takes the page over.
 let serverPath = '/';
 export function setServerPath(path) {
   serverPath = path;
@@ -26,7 +29,7 @@ export function setServerPath(path) {
 export function usePath() {
   return useSyncExternalStore(
     subscribe,
-    () => normalise(window.location.pathname),
+    currentPath,
     () => serverPath
   );
 }

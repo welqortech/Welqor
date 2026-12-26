@@ -1,107 +1,102 @@
 import { SERVICE_DETAILS } from '../pages-content';
 import { Link } from '../router';
-import useReveal from '../hooks/useReveal';
 import NextStep from '../components/NextStep';
-import Grain from '../components/Grain';
+import Drawing from '../home/Drawing';
 import './Services.css';
 
-const num = (i) => String(i + 1).padStart(2, '0');
+// The picture for each service: [drawing, background, part of the drawing to show]
+const PICTURES = {
+  websites: ['site', 'clay', '46 34 250 250'],
+  'web-apps': ['bars', 'teal', '240 0 240 240'],
+  'mobile-apps': ['phone', 'sage'],
+  'custom-software': ['job', 'sand'],
+  design: ['curve', 'teal'],
+  ai: ['line', 'pine', '0 6 240 240'],
+  cloud: ['uptime', 'gold'],
+  care: ['month', 'blush'],
+};
+
+function Picture({ id }) {
+  const [name, tone, part] = PICTURES[id];
+  return (
+    <span className="sv-pic" style={{ background: `var(--${tone})` }}>
+      <Drawing name={name} viewBox={part} />
+    </span>
+  );
+}
 
 export default function Services() {
-  useReveal();
-
   return (
     <main className="page services-page" id="main">
-      <section className="sv-hero dark-band on-dark">
-        <Grain />
+      <section className="p-hero">
         <div className="wrap">
-          <div className="sv-hero__top">
-            <p className="eyebrow">Services</p>
-            <h1 className="display">
-              Seven things,
-              <br />
-              <em>done properly.</em>
-            </h1>
-            <p className="sv-hero__lede">
-              Each one can be booked on its own or combined into a single project. Same team, same
-              fixed-quote process, whichever you choose.
-            </p>
-          </div>
+          <h1 className="p-title">Seven things, done properly.</h1>
+          <p className="p-lede">
+            Each one can be booked on its own or combined into a single project. Same team, same
+            fixed-quote process, whichever you choose.
+          </p>
           <nav aria-label="Services on this page">
-            <ol className="sv-index">
-              {SERVICE_DETAILS.map((s, i) => (
+            <ul className="sv-index">
+              {SERVICE_DETAILS.map((s) => (
                 <li key={s.slug}>
                   <a href={`#${s.slug}`}>
-                    <span className="sv-index__num">{num(i)}</span>
-                    <span className="sv-index__name">{s.name}</span>
-                    <span className="sv-index__line">{s.line}</span>
+                    <Picture id={s.slug} />
+                    {s.name}
                   </a>
                 </li>
               ))}
-              <li className="sv-index__after">
+              <li>
                 <Link to="/work/care">
-                  <span className="sv-index__num">After launch</span>
-                  <span className="sv-index__name">Care plans</span>
-                  <span className="sv-index__line">Updates, fixes and backups, monthly.</span>
+                  <Picture id="care" />
+                  Care plans
                 </Link>
               </li>
-            </ol>
+            </ul>
           </nav>
         </div>
       </section>
 
-      <div className="sv-chapters">
-        {SERVICE_DETAILS.map((s, i) => (
-          <section className="sv-chapter" id={s.slug} key={s.slug}>
-            <div className="sv-chapter__grid wrap">
-              <header className="sv-chapter__side">
-                <span className="sv-chapter__num" aria-hidden="true">
-                  {num(i)}
-                </span>
-                <h2 className="sv-chapter__name">{s.name}</h2>
-                <p className="sv-chapter__time">
-                  <span>Typical timeline</span>
-                  {s.timeline}
-                </p>
-              </header>
-
-              <div className="sv-chapter__body">
-                <p className="sv-chapter__text reveal">{s.text}</p>
-
-                <div className="sv-chapter__block reveal">
-                  <h3>What you get</h3>
-                  <ul className="sv-ticks">
-                    {s.deliverables.map((d) => (
-                      <li key={d}>{d}</li>
-                    ))}
-                  </ul>
+      <div className="wrap">
+        {SERVICE_DETAILS.map((s) => (
+          <section className="sv-item" id={s.slug} key={s.slug}>
+            <Picture id={s.slug} />
+            <div className="sv-item__body">
+              <h2>{s.name}</h2>
+              <p className="sv-item__text">{s.text}</p>
+              <h3>What you get</h3>
+              <ul className="sv-item__list">
+                {s.deliverables.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+              <dl className="sv-item__facts">
+                <div>
+                  <dt>Usually takes</dt>
+                  <dd>{s.timeline}</dd>
                 </div>
-
-                <div className="sv-chapter__meta reveal">
-                  <p className="sv-chapter__fit">
-                    <span>A good fit when</span>
-                    {s.fit}
-                  </p>
-                  <ul className="sv-chapter__tools" aria-label="Typical tools">
-                    {s.tools.map((t) => (
-                      <li key={t}>{t}</li>
-                    ))}
-                  </ul>
+                <div>
+                  <dt>A good fit when</dt>
+                  <dd>{s.fit}</dd>
                 </div>
-              </div>
+                <div>
+                  <dt>Often built with</dt>
+                  <dd>{s.tools.join(', ')}</dd>
+                </div>
+              </dl>
             </div>
           </section>
         ))}
       </div>
 
-      <NextStep
-        variant="split"
-        tone="white"
-        doors={[
-          { kicker: 'Know what you need', title: 'Get a fixed quote', label: 'Start a project', to: '/contact?topic=project' },
-          { kicker: 'Not sure yet', title: 'Compare ways to work', label: 'See the options', to: '/work' },
-        ]}
-      />
+      <div className="p-band">
+        <NextStep
+          title="Know what you need? Get a fixed quote."
+          text="A short call, then a written scope, timeline and price."
+          label="Start a project"
+          to="/contact?topic=project"
+          second={{ label: 'Compare ways to work', to: '/work' }}
+        />
+      </div>
     </main>
   );
 }

@@ -10,7 +10,7 @@ export const FAQ_GROUPS = [
     items: [
       {
         q: 'How do we start working together?',
-        a: 'Message us on WhatsApp at +91 83 000 83 671, book a free 30-minute call on the Connect page, or write by email. We reply within one working day.',
+        a: 'Message us on WhatsApp at +91 83000 83671, book a free 30-minute call on the Connect page, or write by email. We reply within one working day.',
         link: { to: '/contact', label: 'Connect with Welqor' },
       },
       {
@@ -238,7 +238,7 @@ export const FAQ_GROUPS = [
       },
       {
         q: 'What are your working hours?',
-        a: 'Monday to Friday, 9:30 AM to 6:30 PM India time. Urgent support issues are watched outside those hours.',
+        a: 'Monday to Friday, 9:30 AM to 6:30 PM India time. Our response times count these hours only. Urgent issues reported at night or at the weekend are still watched, and we act on them as soon as we can.',
       },
       {
         q: 'How do we communicate during the project?',
@@ -276,7 +276,7 @@ export const FAQ_GROUPS = [
       },
       {
         q: 'How quickly do you respond to problems?',
-        a: 'For clients on a care plan, we aim to respond to urgent issues within 2 working hours and to bugs within 1 working day. Changes are planned into the next monthly cycle.',
+        a: 'For clients on a care plan, we aim to respond to urgent issues within 2 working hours and to bugs within 1 working day. Working hours are Monday to Friday, 9:30 AM to 6:30 PM India time; urgent issues outside them are still watched and handled as soon as we can. Changes are planned into the next monthly cycle.',
       },
       {
         q: 'How do I report a problem?',

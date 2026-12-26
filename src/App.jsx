@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePath, scrollToHash } from './router';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
-import ScrollRail from './components/ScrollRail';
 import Loader from './components/Loader';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -50,8 +49,9 @@ function setMeta(selector, attr, value) {
 }
 
 // Entry loader ("Sketch. Build. Launch."), about 2 seconds, on the landing
-// page only: when the site is opened at / and when going back to /.
-// Every other page opens instantly.
+// page only, on computers only, and only the first time in a browser session
+// (opened at /, or the first trip back to /). Every other page opens
+// instantly, and so does every page on a phone or tablet.
 const HOME = '/';
 const FADE_IN = 160; // going back home: fade the loader in, then swap the page
 const PLAY = 1600; // sketch, build, click
@@ -60,11 +60,40 @@ const OUT = 420; // zoom into the site
 const reduceMotion = () =>
   typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The intro plays once per browser session, then every page opens instantly.
+// public/index.html reads the same flag before the page is shown.
+const INTRO_KEY = 'welqor-intro';
+const introSeen = () => {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === 'seen';
+  } catch {
+    return false;
+  }
+};
+const markIntroSeen = () => {
+  try {
+    sessionStorage.setItem(INTRO_KEY, 'seen');
+  } catch {
+    /* storage blocked: the intro may play again, which is harmless */
+  }
+};
+// Same rule as public/index.html.
+const onComputer = () => window.matchMedia('(min-width: 1000px) and (hover: hover)').matches;
+const skipIntro = () => reduceMotion() || !onComputer() || introSeen();
+
+// Same rules as webpack.config.js, which writes the first page's head.
+const fullTitle = (title) => (title.includes('Welqor') ? title : `${title} | Welqor`);
+const ogImageFor = (route) =>
+  `${SITE_URL}/og/${route === '/' || !PAGES[route] ? 'home' : route.slice(1).replace(/\//g, '-')}.png`;
+
 export default function App() {
   const path = usePath(); // where the URL is now
   const [shown, setShown] = useState(path); // the page actually rendered
-  // Not while pre-rendering (no window): the saved HTML must show the page.
-  const [phase, setPhase] = useState(() => (path === HOME && !reduceMotion() ? 'play' : 'idle'));
+  // The first render must match the saved HTML, which has no loader in it, so
+  // the intro starts just after it (before anything is painted).
+  const [intro] = useState(() => path === HOME && !skipIntro());
+  const [phase, setPhase] = useState('idle');
+  const first = useRef(true);
 
   const Page = PAGES[shown] || NotFound;
   const meta = (PAGES[shown] && SEO[shown]) || NOT_FOUND;
@@ -72,22 +101,23 @@ export default function App() {
   // The home page's HTML hides the pre-rendered content until the loader is
   // up (see public/index.html), so it does not flash first. Show it now.
   useLayoutEffect(() => {
+    if (intro) setPhase('play');
     document.documentElement.classList.remove('intro');
-  }, []);
+  }, [intro]);
 
   // Opened at the home page: play, then zoom into the site.
   useEffect(() => {
-    if (phase !== 'play') return undefined;
+    if (!intro) return undefined;
+    markIntroSeen();
     const t1 = setTimeout(() => setPhase('out'), PLAY);
     const t2 = setTimeout(() => setPhase('idle'), PLAY + OUT);
     return () => [t1, t2].forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [intro]);
 
   // Page change: instant, except when going back to the home page.
   useEffect(() => {
     if (path === shown) return undefined;
-    if (path !== HOME || reduceMotion()) {
+    if (path !== HOME || skipIntro()) {
       setPhase('idle');
       setShown(path);
       return undefined;
@@ -106,17 +136,26 @@ export default function App() {
   // New page: update the head, jump to the top (or the #section in the URL).
   // The first page's head is already right: the build writes it into the HTML.
   useLayoutEffect(() => {
-    const title = `${meta.title} | Welqor`;
+    const title = fullTitle(meta.title);
     const url = SITE_URL + shown;
+    const image = ogImageFor(shown);
     document.title = title;
     setMeta('meta[name="description"]', 'content', meta.description);
     setMeta('meta[property="og:title"]', 'content', title);
     setMeta('meta[property="og:description"]', 'content', meta.description);
+    setMeta('meta[property="og:image"]', 'content', image);
+    setMeta('meta[property="og:image:alt"]', 'content', title);
+    setMeta('meta[name="twitter:title"]', 'content', title);
+    setMeta('meta[name="twitter:description"]', 'content', meta.description);
+    setMeta('meta[name="twitter:image"]', 'content', image);
     setMeta('meta[property="og:url"]', 'content', url);
     setMeta('link[rel="canonical"]', 'href', url);
-    if (!scrollToHash(window.location.hash, 'instant')) {
+    // On the first page, leave people where they are: on a slow phone they may
+    // have started to scroll before this code arrived.
+    if (!scrollToHash(window.location.hash, 'instant') && !first.current) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
+    first.current = false;
   }, [shown, meta]);
 
   return (
@@ -126,7 +165,6 @@ export default function App() {
       </a>
       <Loader phase={phase} />
       <Nav visible />
-      <ScrollRail />
       <Page />
       <Footer />
     </>

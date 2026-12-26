@@ -3,9 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title><%- htmlWebpackPlugin.options.page.title %> | Welqor</title>
+    <title><%- htmlWebpackPlugin.options.page.fullTitle %></title>
     <meta name="description" content="<%- htmlWebpackPlugin.options.page.description %>" />
     <meta name="theme-color" content="#092F35" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <% if (htmlWebpackPlugin.options.url) { %>
     <link rel="canonical" href="<%- htmlWebpackPlugin.options.url %>" />
     <meta property="og:url" content="<%- htmlWebpackPlugin.options.url %>" />
@@ -14,24 +17,39 @@
     <% } %>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Welqor" />
-    <meta property="og:title" content="<%- htmlWebpackPlugin.options.page.title %> | Welqor" />
+    <meta property="og:title" content="<%- htmlWebpackPlugin.options.page.fullTitle %>" />
     <meta property="og:description" content="<%- htmlWebpackPlugin.options.page.description %>" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="<%- htmlWebpackPlugin.options.page.image %>" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="<%- htmlWebpackPlugin.options.page.fullTitle %>" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<%- htmlWebpackPlugin.options.page.fullTitle %>" />
+    <meta name="twitter:description" content="<%- htmlWebpackPlugin.options.page.description %>" />
+    <meta name="twitter:image" content="<%- htmlWebpackPlugin.options.page.image %>" />
+    <script type="application/ld+json"><%= htmlWebpackPlugin.options.schema %></script>
     <% if (htmlWebpackPlugin.options.verification) { %>
     <meta name="google-site-verification" content="<%- htmlWebpackPlugin.options.verification %>" />
     <% } %>
     <% if (htmlWebpackPlugin.options.intro) { %>
     <!-- Landing page: keep the pre-rendered page hidden behind the loader's
-         paper colour until the intro starts. Skipped without JavaScript or
-         with reduced motion, so the page then shows at once. -->
+         background colour until the intro starts. Skipped on phones and
+         tablets, without JavaScript, with reduced motion, or once the intro has played this session
+         (App.jsx sets the flag), so the page then shows at once. -->
     <script>
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var introSeen = false;
+      try { introSeen = sessionStorage.getItem('welqor-intro') === 'seen'; } catch (e) {}
+      if (!introSeen && matchMedia('(min-width: 1000px) and (hover: hover)').matches &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('intro');
         // Safety net: if the app's script never loads, show the page anyway.
         setTimeout(function () { document.documentElement.classList.remove('intro'); }, 3000);
       }
     </script>
     <style>
-      html.intro body { background: #f3efe6; }
+      html.intro body { background: #f3f5f2; }
       html.intro #root { visibility: hidden; }
     </style>
     <% } %>
@@ -39,6 +57,7 @@
       <!-- Without JavaScript, show everything that would otherwise fade in. -->
       <style>
         .reveal { opacity: 1 !important; transform: none !important; }
+        .ft__col ul { display: block !important; }
         *, *::before, *::after { animation: none !important; transition: none !important; }
       </style>
     </noscript>

@@ -1,96 +1,135 @@
 import { INDUSTRIES } from '../pages-content';
 import { Link } from '../router';
-import useReveal from '../hooks/useReveal';
+import { inline } from '../text';
 import NextStep from '../components/NextStep';
 import './Industries.css';
 
-export default function Industries() {
-  useReveal();
-  const names = INDUSTRIES.map((i) => i.name);
+/* ------------------------------------------------------------------
+   The same button in three places. In a clinic it is one of many calm
+   details; in a warehouse it has to work with gloves on; at a school it
+   sits under a register that the whole class depends on.
+------------------------------------------------------------------- */
 
+function SameButton() {
+  return (
+    <figure className="in-same">
+      <div className="in-same__row" aria-hidden="true">
+        <div className="in-screen in-screen--clinic">
+          <p className="in-screen__top">Room 2</p>
+          <p className="in-screen__big">Asha Verma, 54</p>
+          <dl>
+            <div>
+              <dt>Blood pressure</dt>
+              <dd>128/82</dd>
+            </div>
+            <div>
+              <dt>Allergies</dt>
+              <dd>Penicillin</dd>
+            </div>
+            <div>
+              <dt>Last visit</dt>
+              <dd>14 Nov</dd>
+            </div>
+          </dl>
+          <span className="in-btn">Send to pharmacy</span>
+        </div>
+
+        <div className="in-screen in-screen--store">
+          <p className="in-screen__top">Aisle 7, shelf C</p>
+          <p className="in-screen__count">
+            38<span>of 40</span>
+          </p>
+          <span className="in-btn">Scan next</span>
+        </div>
+
+        <div className="in-screen in-screen--school">
+          <p className="in-screen__top">Class 8 B, period 1</p>
+          <p className="in-screen__big">40 of 42 are here</p>
+          <ul>
+            <li>
+              Dev Malhotra <span>Absent</span>
+            </li>
+            <li>
+              Sara Joseph <span>Absent</span>
+            </li>
+          </ul>
+          <span className="in-btn">Tell their parents</span>
+        </div>
+      </div>
+      <figcaption>
+        The same button in a clinic, a warehouse and a school. Illustrated examples.
+      </figcaption>
+    </figure>
+  );
+}
+
+const STEPS = [
+  {
+    title: 'Shadow a shift',
+    text: 'A few hours watching the people who will use the software, on site or over video.',
+  },
+  {
+    title: 'Map the paperwork',
+    text: 'Every form, sheet and message that moves through the day, and where it gets stuck.',
+  },
+  {
+    title: 'Check the rules',
+    text: 'Privacy, tax and industry rules that the software has to respect.',
+  },
+  {
+    title: 'Test on the floor',
+    text: 'Early builds go in front of real staff, not just managers.',
+  },
+];
+
+export default function Industries() {
   return (
     <main className="page industries-page" id="main">
-      <section className="in-hero">
-        <div className="in-hero__grid wrap">
-          <p className="eyebrow">Industries</p>
-          <h1 className="display in-hero__title">
-            Software shaped by <em>the work it supports.</em>
-          </h1>
-          <p className="in-hero__lede">
-            A clinic, a warehouse and a school need very different things from the same button.
-            We learn how your trade actually runs before we design for it.
+      <section className="p-hero">
+        <div className="wrap">
+          <h1 className="p-title">Software shaped by the work it supports.</h1>
+          <p className="p-lede">
+            A clinic, a warehouse and a school need very different things from the same button. We
+            learn how your trade actually runs before we design for it.
           </p>
-        </div>
-        <div className="in-ticker" aria-hidden="true">
-          <div className="in-ticker__track">
-            {[...names, ...names].map((n, i) => (
-              <span key={i}>{n}</span>
-            ))}
-          </div>
+          <SameButton />
         </div>
       </section>
 
-      <section className="in-grid-wrap section">
-        <div className="wrap">
-          <ul className="in-grid">
-            {INDUSTRIES.map((ind, i) => (
-              <li
-                key={ind.name}
-                className={`in-tile in-tile--${ind.tone} in-tile--${ind.size} reveal`}
-                style={{ '--d': i % 4 }}
-              >
-                <span className="in-tile__num">{String(i + 1).padStart(2, '0')}</span>
-                <h2 className="in-tile__name">{ind.name}</h2>
-                <ul className="in-tile__builds" aria-label="What we build">
-                  {ind.builds.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-                <p className="in-tile__watch">
-                  <span>What we watch for</span>
-                  {ind.watch}
-                </p>
+      <section className="in-list wrap" aria-label="Industries we build for">
+        <ul>
+          {INDUSTRIES.map((ind) => (
+            <li key={ind.name}>
+              <h2>{ind.name}</h2>
+              <div>
+                <p className="in-list__watch">{ind.watch}</p>
+                <p className="in-list__builds">{inline(ind.builds)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <Link className="h-link" to="/solutions">
+          See the solutions we build across industries
+        </Link>
+      </section>
+
+      <section className="p-band">
+        <div className="h-sec wrap">
+          <h2 className="h-title">How we get to know a new trade.</h2>
+          <ol className="p-cols">
+            {STEPS.map((s) => (
+              <li key={s.title}>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
               </li>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="in-method section">
-        <div className="in-method__grid wrap">
-          <h2 className="section-title">How we get to know a new trade</h2>
-          <ol className="in-method__steps">
-            <li className="reveal">
-              <strong>Shadow a shift.</strong> A few hours watching the people who will use the
-              software, on site or over video.
-            </li>
-            <li className="reveal" style={{ '--d': 1 }}>
-              <strong>Map the paperwork.</strong> Every form, sheet and message that moves through
-              the day, and where it gets stuck.
-            </li>
-            <li className="reveal" style={{ '--d': 2 }}>
-              <strong>Check the rules.</strong> Privacy, tax and industry rules that the software
-              has to respect.
-            </li>
-            <li className="reveal" style={{ '--d': 3 }}>
-              <strong>Test on the floor.</strong> Early builds go in front of real staff, not just
-              managers.
-            </li>
           </ol>
-        </div>
-        <div className="wrap">
-          <Link className="more-link" to="/solutions">
-            See the solutions we build across industries
-          </Link>
         </div>
       </section>
 
       <NextStep
-        variant="orbit"
-        tone="cobalt"
         title="Not every trade fits on a list."
         text="Most problems repeat across industries. Tell us how your day runs and we will show you what we would build."
-        ring="Tell us about your trade"
         label="Tell us about your trade"
         to="/contact?topic=hello"
       />

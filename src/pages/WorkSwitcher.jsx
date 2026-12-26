@@ -3,14 +3,14 @@ import { Link } from '../router';
 const WAYS = [
   { to: '/work', label: 'Overview' },
   { to: '/work/project', label: 'Project' },
-  { to: '/work/team', label: 'Dedicated team' },
+  { to: '/work/team', label: 'Team' },
   { to: '/work/care', label: 'Care plan' },
 ];
 
-// Segmented control at the top of each ways-to-work page.
-export default function WorkSwitcher({ current, tone = 'light' }) {
+// The local menu at the top of each ways-to-work page (styles: Work.css).
+export default function WorkSwitcher({ current }) {
   return (
-    <nav className={`work-switch work-switch--${tone}`} aria-label="Ways to work with us">
+    <nav className="wk-menu" aria-label="Ways to work with us">
       {WAYS.map((w) => (
         <Link key={w.to} to={w.to} aria-current={current === w.to ? 'page' : undefined}>
           {w.label}

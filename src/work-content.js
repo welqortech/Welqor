@@ -1,17 +1,57 @@
 // Case studies (the Projects section on the home page) and client
 // testimonials. Keep every line true: no invented numbers or clients.
-// Clients are named by type only, to keep their details confidential.
+// Agaram and Yaazhmugai are named, and shown with real screens. Order
+// automation is the back office of Yaazhmugai's shop, and Voizon is our own
+// product; both are drawn with sample data. (Agaram's help chat is rule-based,
+// so it is not presented as AI.) The other
+// clients are named by type only, to keep their details confidential.
+// `site` puts a link on the panel; leave it out until a site is public, and
+// use `status` to say where it stands.
 
 export const CASE_STUDIES = [
+  {
+    slug: 'yaazhmugai',
+    name: 'Yaazhmugai',
+    line: 'An online store that counts stock for every colour, size and length.',
+    client: 'Women’s clothing, delivered across India',
+    stack: ['React', 'Node.js', 'Postgres', 'Razorpay'],
+    art: 'shop',
+    site: { href: 'https://www.yaazhmugai.com/', label: 'Visit the store' },
+  },
+  {
+    // Not on the school's own domain yet. When it is, replace `status` with:
+    // site: { href: 'https://www.agarampublicschool.in/', label: 'Visit the website' },
+    slug: 'agaram-public-school',
+    name: 'Agaram Public School',
+    line: 'A school website with a 3D campus map, and news that staff post themselves.',
+    client: 'A CBSE day and residential school, Dharapuram',
+    stack: ['React', 'Three.js', 'Node.js', 'Postgres'],
+    art: 'school',
+    status: 'New website, launching soon',
+  },
+  {
+    // Only the practice interviews are shown here, not the live-interview mode.
+    slug: 'voizon',
+    name: 'Voizon',
+    line: 'An AI interviewer that asks out loud, listens and scores your answers.',
+    client: 'Interview practice for job seekers',
+    stack: ['React', 'Node.js', 'Firebase', 'Gemini'],
+    art: 'voice',
+  },
+  {
+    slug: 'order-automation',
+    name: 'Order automation',
+    line: 'A back office that finds payments and sends refunds by itself.',
+    client: 'Behind every Yaazhmugai order',
+    stack: ['Node.js', 'Postgres', 'Razorpay'],
+    art: 'orders',
+  },
   {
     slug: 'docvault',
     name: 'DocVault',
     line: 'A locked-down home for engineering drawings and confidential PDFs.',
     client: 'Hardware manufacturer',
-    area: 'Manufacturing',
-    tags: ['Access control', 'Audit trail', 'Secure sharing'],
     stack: ['PHP', 'Python', 'MySQL'],
-    tone: 'cobalt',
     art: 'vault',
   },
   {
@@ -19,10 +59,7 @@ export const CASE_STUDIES = [
     name: 'Hospital booking',
     line: 'Multilingual appointment booking for a busy hospital.',
     client: 'Multi-speciality hospital',
-    area: 'Healthcare',
-    tags: ['Online booking', 'Multilingual', 'Automated scheduling'],
     stack: ['Python', 'PHP', 'MySQL'],
-    tone: 'sun',
     art: 'booking',
   },
   {
@@ -30,10 +67,7 @@ export const CASE_STUDIES = [
     name: 'TaskFlow',
     line: 'Real-time task tracking for a whole college.',
     client: 'College',
-    area: 'Education',
-    tags: ['Live updates', 'Role-based access', 'Notifications'],
     stack: ['MongoDB', 'Express', 'React', 'Node.js'],
-    tone: 'paper',
     art: 'board',
   },
 ];
@@ -53,7 +87,7 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      'Patients book in Tamil or English without calling the front desk. The morning queue is shorter, and our staff finally have time for the patient in front of them.',
+      'Patients book in their own language without calling the front desk. The morning queue is shorter, and our staff finally have time for the patient in front of them.',
     name: 'Dr. Kavitha Ramasamy',
     role: 'Medical Director',
     client: 'Multi-speciality hospital',

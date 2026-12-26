@@ -4,12 +4,13 @@ import Logo from './Logo';
 import './Nav.css';
 
 export const PAGES = [
+  { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
   { to: '/industries', label: 'Industries' },
   { to: '/solutions', label: 'Solutions' },
   { to: '/technologies', label: 'Technologies' },
-  { to: '/work', label: 'Work with us', match: '/work' },
+  { to: '/work', label: 'How we work', match: '/work' },
 ];
 
 export default function Nav({ visible }) {

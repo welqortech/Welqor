@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { SITE, whatsappLink } from '../config';
-import WhatsAppIcon from './WhatsAppIcon';
 import { Link } from '../router';
+import { readStudio } from '../studio-hours';
+import Hills from './Hills';
 import Logo from './Logo';
+import WhatsAppIcon from './WhatsAppIcon';
 import './Footer.css';
 
 const COLUMNS = [
   {
-    title: 'Studio',
+    title: 'Company',
     links: [
       { to: '/about', label: 'About' },
       { to: '/services', label: 'Services' },
@@ -17,7 +19,7 @@ const COLUMNS = [
     ],
   },
   {
-    title: 'Work with us',
+    title: 'How we work',
     links: [
       { to: '/work', label: 'Overview' },
       { to: '/work/project', label: 'Fixed-scope project' },
@@ -33,128 +35,112 @@ const COLUMNS = [
       { to: '/contact', label: 'Connect with Welqor' },
     ],
   },
-  {
-    title: 'Legal',
-    links: [
-      { to: '/terms', label: 'Terms & Conditions' },
-      { to: '/privacy', label: 'Privacy Policy' },
-    ],
-  },
 ];
 
-const WORD = SITE.name.toLowerCase().split(''); // matches the logo wordmark
+// BUILD_YEAR is filled in by webpack.config.js.
+const FIRST_YEAR = typeof BUILD_YEAR === 'undefined' ? new Date().getFullYear() : BUILD_YEAR;
+
+// The year, and whether the studio is open. The first render uses the year of
+// the build and no status, like the saved HTML; the visitor's clock then takes
+// over at once.
+function useNow() {
+  const [now, setNow] = useState({ year: FIRST_YEAR, studio: null });
+  useEffect(() => {
+    const tick = () => setNow({ year: new Date().getFullYear(), studio: readStudio() });
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+// A list of links. On a phone the title is a button that opens it.
+function Column({ title, links }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className={`ft__col${open ? ' is-open' : ''}`}>
+      <p className="ft-label">{title}</p>
+      <button className="ft__more" type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {title}
+        <svg viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+          <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
+        </svg>
+      </button>
+      <ul id={id}>
+        {links.map((l) => (
+          <li key={l.to}>
+            <Link to={l.to}>{l.label}</Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-  const rootRef = useRef(null);
-  const wordRef = useRef(null);
-  const [seen, setSeen] = useState(false);
-
-  // Letters rise once the footer scrolls into view.
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || !('IntersectionObserver' in window)) {
-      setSeen(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), {
-      threshold: 0.15,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // The spotlight follows the pointer across the wordmark.
-  const onMove = (e) => {
-    const el = wordRef.current;
-    if (!el || e.pointerType === 'touch') return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-    el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-    el.classList.add('is-pointer');
-  };
-  const onLeave = () => wordRef.current?.classList.remove('is-pointer');
-
-  const letters = (cls) =>
-    WORD.map((ch, i) => (
-      <span className={cls} key={i} style={{ '--i': i }}>
-        {ch}
-      </span>
-    ));
+  const { year, studio } = useNow();
+  const [days, times] = SITE.hours.split(', ');
+  const [from, until] = times.split(' to ');
 
   return (
-    <footer className={`ft${seen ? ' is-in' : ''}`} ref={rootRef}>
-      <div className="ft__top wrap">
-        <div className="ft-brand">
-          <Logo tone="light" />
-          <p className="ft-brand__line">
-            Websites, apps and AI tools, planned, built and looked after by one small team.
+    <footer className="ft">
+      <Hills open={studio?.open} />
+
+      <div className="wrap">
+        <div className="ft__main">
+          <div className="ft__say">
+            <Logo tone="light" />
+            <p className="ft__line">
+              We design, build and look after websites, mobile apps, custom software and AI tools for clients across
+              India.
+            </p>
+            <div className="ft__ways">
+              <a className="btn ft__wa" href={whatsappLink('Hi Welqor, ')} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon className="ft__icon" />
+                {SITE.whatsappLabel}
+              </a>
+              <a className="btn ft__mail" href={`mailto:${SITE.email}`}>
+                {SITE.email}
+              </a>
+            </div>
+          </div>
+
+          <nav className="ft__cols" aria-label="Footer">
+            {COLUMNS.map((col) => (
+              <Column key={col.title} title={col.title} links={col.links} />
+            ))}
+            <div className="ft__studio">
+              <p className="ft-label">Studio hours</p>
+              <p>
+                {days}
+                <br />
+                {from} to <span className="ft__keep">{until}</span>
+              </p>
+              {studio && (
+                <p className="ft__status">
+                  {studio.open ? (
+                    'Open now'
+                  ) : (
+                    <>
+                      Closed now, back <span className="ft__keep">{studio.reopensDay}</span>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          </nav>
+        </div>
+
+        <div className="ft__bar">
+          <p>
+            &copy; {year} {SITE.name}. All rights reserved.
+          </p>
+          <p className="ft__legal">
+            <Link to="/terms">Terms &amp; Conditions</Link>
+            <Link to="/privacy">Privacy Policy</Link>
           </p>
         </div>
-
-        <div className="ft-reach">
-          <p className="ft-label">Talk to us</p>
-          <a className="ft-reach__wa" href={whatsappLink('Hi Welqor, ')} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon className="ft-reach__wa-icon" />
-            <span>
-              {SITE.whatsappLabel}
-              <small>WhatsApp · preferred</small>
-            </span>
-          </a>
-          <a className="ft-reach__mail" href={`mailto:${SITE.email}`}>
-            {SITE.email}
-            <span aria-hidden="true">&#8599;</span>
-          </a>
-          <p className="ft-reach__meta">{SITE.hours}</p>
-          <p className="ft-reach__meta">Based in {SITE.location}, working with clients everywhere.</p>
-        </div>
-      </div>
-
-      <nav className="ft__cols wrap" aria-label="Footer">
-        {COLUMNS.map((col, ci) => (
-          <div className="ft-col" key={col.title} style={{ '--c': ci }}>
-            <p className="ft-label">
-              <span>0{ci + 1}</span> {col.title}
-            </p>
-            <ul>
-              {col.links.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to}>
-                    <span className="ft-col__text">{l.label}</span>
-                    <span className="ft-col__arrow" aria-hidden="true">
-                      &rarr;
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div
-        className="ft-word"
-        ref={wordRef}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-        aria-hidden="true"
-      >
-        <span className="ft-word__base">{letters('ft-word__ch')}</span>
-        <span className="ft-word__lit">{letters('ft-word__ch')}</span>
-      </div>
-
-      <div className="ft__bar wrap">
-        <p>
-          &copy; {year} {SITE.name}. All rights reserved.
-        </p>
-        <button
-          type="button"
-          className="ft-top"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          Back to top
-          <span aria-hidden="true">&uarr;</span>
-        </button>
       </div>
     </footer>
   );

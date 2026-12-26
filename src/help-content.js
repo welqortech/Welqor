@@ -72,7 +72,7 @@ export const SUPPORT_LEVELS = [
     eta: '2 hrs',
     tone: 'red',
     when: 'Your site or app is down, payments are failing, or data looks wrong.',
-    target: 'We aim to respond within 2 working hours.',
+    target: 'We aim to respond within 2 working hours (Monday to Friday, 9:30 AM to 6:30 PM IST).',
     subject: 'URGENT',
   },
   {

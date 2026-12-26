@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { TEAM_ROLES, TEAM_PAGE } from '../pages-content';
-import useReveal from '../hooks/useReveal';
 import { navigate } from '../router';
-import Grain from '../components/Grain';
 import WorkSwitcher from './WorkSwitcher';
 import './Work.css';
 
@@ -17,7 +15,6 @@ const initials = (name) =>
     .toUpperCase();
 
 export default function WorkTeam() {
-  useReveal();
   const [team, setTeam] = useState(START);
 
   const change = (id, delta) =>
@@ -39,41 +36,36 @@ What we are working on: `;
 
   return (
     <main className="page work-page" id="main">
-      <section className="wt-hero dark-band on-dark">
-        <Grain />
+      <section className="p-hero">
         <div className="wrap">
-          <WorkSwitcher current="/work/team" tone="dark" />
-          <h1 className="display wt-hero__title">
-            Your roadmap. <em>Our people.</em> Booked by the month.
-          </h1>
-          <p className="wt-hero__lede">
+          <WorkSwitcher current="/work/team" />
+          <h1 className="p-title">Your roadmap. Our people.</h1>
+          <p className="p-lede">
             Developers, designers and QA who work only on your product, inside your tools, at your
-            pace. Grow or shrink the team as the roadmap changes.
+            pace. Booked by the month. Grow or shrink the team as the roadmap changes.
           </p>
         </div>
       </section>
 
-      <section className="wt-builder section" aria-labelledby="builder-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 className="section-title" id="builder-title">
-              Sketch your team
-            </h2>
-            <p className="section-lede">
-              Add the roles you think you need. We will tell you honestly if it is more or less
-              than the work calls for.
-            </p>
-          </div>
+      <section className="p-band" aria-labelledby="builder-title">
+        <div className="h-sec wrap">
+          <h2 className="h-title" id="builder-title">
+            Sketch your team.
+          </h2>
+          <p className="p-sub">
+            Add the roles you think you need. We will tell you honestly if it is more or less than
+            the work calls for.
+          </p>
 
-          <div className="wt-builder__grid">
+          <div className="wt-builder">
             <ul className="wt-roles">
               {TEAM_ROLES.map((r) => (
-                <li key={r.id} className={`wt-role${team[r.id] ? ' is-on' : ''}`}>
-                  <div className="wt-role__copy">
+                <li key={r.id}>
+                  <div>
                     <h3>{r.name}</h3>
                     <p>{r.text}</p>
                   </div>
-                  <div className="wt-role__count">
+                  <div className="wt-count">
                     <button
                       type="button"
                       onClick={() => change(r.id, -1)}
@@ -98,23 +90,23 @@ What we are working on: `;
               ))}
             </ul>
 
-            <aside className="wt-board" aria-label="Your team so far">
-              <p className="wt-board__label">Your team</p>
-              <p className="wt-board__size">
-                <strong>{people.length}</strong> {people.length === 1 ? 'person' : 'people'}
+            <aside className="wt-team" aria-label="Your team so far">
+              <p className="wt-team__size">
+                {people.length === 0
+                  ? 'Nobody yet'
+                  : `${people.length} ${people.length === 1 ? 'person' : 'people'}`}
               </p>
-              <ul className="wt-board__faces">
-                {people.map((p, i) => (
-                  <li key={p.key} title={p.role.name} style={{ '--i': i }} className={`is-${p.role.id}`}>
+              <ul>
+                {people.map((p) => (
+                  <li key={p.key} title={p.role.name} className={`is-${p.role.id}`}>
                     {initials(p.role.name)}
                   </li>
                 ))}
-                {people.length === 0 && <li className="is-empty">Add a role to begin</li>}
               </ul>
-              <p className="wt-board__summary">{summary || 'Nobody yet.'}</p>
+              <p className="wt-team__sum">{summary.replace(/ × /g, '\u00a0×\u00a0') || 'Add a role to begin.'}</p>
               <button
                 type="button"
-                className="btn btn--light"
+                className="btn btn--primary"
                 onClick={askAbout}
                 disabled={people.length === 0}
               >
@@ -125,36 +117,30 @@ What we are working on: `;
         </div>
       </section>
 
-      <section className="wt-month section">
-        <div className="wt-month__grid wrap">
-          <h2 className="section-title">Your first month</h2>
-          <ol className="wt-month__list">
-            {TEAM_PAGE.firstMonth.map((w, i) => (
-              <li key={w.when} className="reveal" style={{ '--d': i }}>
-                <span className="wt-month__when">{w.when}</span>
-                <p>{w.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section className="h-sec wrap">
+        <h2 className="h-title">Your first month.</h2>
+        <ol className="p-cols">
+          {TEAM_PAGE.firstMonth.map((w) => (
+            <li key={w.when}>
+              <h3>{w.when}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="wt-rhythm section">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 className="section-title">How the team runs</h2>
-          </div>
-          <ul className="wt-rhythm__grid">
-            {TEAM_PAGE.rhythm.map((r, i) => (
-              <li key={r.title} className="reveal" style={{ '--d': i % 3 }}>
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="wt-rhythm wrap" aria-labelledby="rhythm-title">
+        <h2 className="h-title" id="rhythm-title">
+          How the team runs.
+        </h2>
+        <ul>
+          {TEAM_PAGE.rhythm.map((r) => (
+            <li key={r.title}>
+              <strong>{r.title}.</strong> {r.text}
+            </li>
+          ))}
+        </ul>
       </section>
-
     </main>
   );
 }

@@ -12,15 +12,15 @@ export const SITE = {
 
   // Where the contact form sends enquiries (opens the visitor's email app).
   // Replace with your real address.
-  email: 'hello@welqor.in',
+  // Set in site.json, because the build also writes it into the business
+  // details in every page head.
+  email: SITE_JSON.email,
 
   // Preferred contact channel. `whatsapp` is the number in international
   // format without + or spaces (used for wa.me links); `whatsappLabel` is
   // how it is shown on the page.
   whatsapp: '918300083671',
   whatsappLabel: '+91 83000 83671',
-
-  location: 'Coimbatore, India',
 
   // Shown on the Support Centre and Connect pages.
   hours: 'Monday to Friday, 9:30 AM to 6:30 PM IST',

@@ -1,0 +1,200 @@
+/* The site's one dropdown: see Dropdown.jsx */
+
+.dd {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.dd__btn {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dd svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dd__arrow {
+  position: absolute;
+  stroke-width: 1.8;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.dd.is-open .dd__arrow {
+  transform: rotate(180deg);
+}
+
+/* ---------- Part of a sentence ---------- */
+
+/* everything is in em, so it fits a headline and a letter alike */
+.dd--text .dd__btn {
+  padding: 0 max(0.56em, 19px) 0 0;
+  border: 0;
+  border-bottom: max(2px, 0.045em) solid currentColor;
+  border-radius: 0;
+  font-weight: 640;
+  line-height: 1.12;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  color: var(--link);
+}
+
+.dd--text .dd__arrow {
+  right: 0.06em;
+  bottom: 0.36em;
+  width: max(0.36em, 13px);
+  height: max(0.24em, 9px);
+}
+
+.dd--text .dd__btn:hover,
+.dd--text.is-open .dd__btn {
+  color: var(--teal);
+}
+
+.dd--text .dd__btn:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* the open list already shows where you are */
+.dd--text.is-open .dd__btn:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+
+/* a taller place to tap than the word itself */
+@media (any-pointer: coarse) {
+  .dd--text .dd__btn::before {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
+}
+
+/* ---------- A form box ---------- */
+
+.dd--field {
+  display: block;
+}
+
+.dd--field .dd__btn {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 42px 0 16px;
+  border: 1px solid #b9c3bd;
+  border-radius: 12px;
+  background: #fff;
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+
+.dd--field .dd__arrow {
+  top: calc(50% - 4px);
+  right: 16px;
+  width: 12px;
+  height: 8px;
+}
+
+.dd--field .dd__btn:focus-visible,
+.dd--field.is-open .dd__btn {
+  outline: 2px solid var(--teal);
+  outline-offset: 0;
+  border-color: var(--teal);
+}
+
+/* ---------- The list ---------- */
+
+.dd__menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 10px);
+  left: 0;
+  display: block;
+  width: max-content;
+  min-width: min(260px, 100vw - 32px);
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 32, 29, 0.1),
+    0 20px 50px -14px rgba(9, 47, 53, 0.34);
+  font-size: 1.0625rem;
+  font-weight: 520;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  word-spacing: 0;
+  text-align: left;
+  color: var(--ink);
+  animation: dd-in 0.16s var(--ease-out);
+}
+
+.dd--field .dd__menu {
+  width: 100%;
+}
+
+.dd__menu.is-up {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
+.dd__opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dd__opt.is-active {
+  background: #e9eeea;
+}
+
+.dd__opt[aria-selected='true'] {
+  font-weight: 640;
+  color: var(--link);
+}
+
+.dd__tick {
+  width: 16px;
+  height: 12px;
+  stroke-width: 2.2;
+  visibility: hidden;
+}
+
+.dd__opt[aria-selected='true'] .dd__tick {
+  visibility: visible;
+}
+
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd__menu {
+    animation: none;
+  }
+
+  .dd__arrow {
+    transition: none;
+  }
+}

@@ -4,20 +4,16 @@ import { CONNECT_TOPICS } from '../help-content';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { track } from '@vercel/analytics';
 import { saveToSheet, loadBookedSlots } from '../sheets';
+import Dropdown from '../components/Dropdown';
 import Honeypot from '../components/Honeypot';
 import './BookCall.css';
 
 /* ------------------------------------------------------------------
-   Book a free call.
+   Book a free call: pick a day, pick a time, add a name and email.
 
-   1. Pick a day from a ribbon of the next working days.
-   2. Pick a time on a clock dial; the hand swings to the slot and the
-      centre shows India time plus the visitor's own time.
-   3. Add a name and email.
-
-   A boarding pass on the side fills in as they go. They confirm on
-   WhatsApp (preferred), by email, or add it to Google Calendar. All
-   times are India time (IST, UTC+5:30); slot settings live in config.
+   A summary on the side fills in as they go. They confirm on WhatsApp
+   (preferred) or here, and can add it to Google Calendar. All times are
+   India time (IST, UTC+5:30); slot settings live in config.
 ------------------------------------------------------------------- */
 
 const IST = 330; // minutes ahead of UTC
@@ -62,150 +58,30 @@ const sameZone = () => new Date().getTimezoneOffset() === -IST;
 
 const gcalStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-/* ---------- Clock dial geometry ---------- */
-const SIZE = 300;
-const C = SIZE / 2;
-const R = 116;
-// angle on a 12-hour face, clockwise from 12 o'clock
-const angleOf = (mins) => ((mins / 60) % 12) * 30;
-const startAngle = angleOf(SLOTS[0]);
-// unwrap so angles increase through the day (avoids the hand spinning backwards)
-const unwrapped = (mins) => startAngle + (mins - SLOTS[0]) / 2;
-const point = (deg, r = R) => {
-  const rad = (deg * Math.PI) / 180;
-  return [C + r * Math.sin(rad), C - r * Math.cos(rad)];
-};
-const arc = (from, to, r = R) => {
-  const [x1, y1] = point(from, r);
-  const [x2, y2] = point(to, r);
-  return `M${x1} ${y1} A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}`;
-};
+const PARTS = [
+  ['Morning', SLOTS.filter((m) => m < 12 * 60)],
+  ['Afternoon', SLOTS.filter((m) => m >= 12 * 60)],
+];
 
-function Dial({ value, onPick, taken }) {
-  const end = unwrapped(SLOTS[SLOTS.length - 1]);
-  const hand = value == null ? startAngle - 20 : unwrapped(value);
-  const t = value == null ? null : istTime(value);
-
-  return (
-    <div className="bk-dial" role="radiogroup" aria-label="Pick a time (India time)">
-      <svg className="bk-dial__face" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
-        <circle cx={C} cy={C} r={R + 26} className="bk-dial__rim" />
-        {Array.from({ length: 60 }, (_, i) => {
-          const [x1, y1] = point(i * 6, R + 22);
-          const [x2, y2] = point(i * 6, R + (i % 5 ? 17 : 12));
-          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className={i % 5 ? 'bk-tick' : 'bk-tick bk-tick--hour'} />;
-        })}
-        <path d={arc(startAngle, end)} className="bk-dial__open" />
-        {value != null && <path d={arc(startAngle, Math.max(startAngle + 0.1, hand))} className="bk-dial__done" />}
-        <g className="bk-dial__hand" style={{ transform: `rotate(${hand}deg)` }}>
-          <line x1={C} y1={C} x2={C} y2={C - R + 16} />
-          <circle cx={C} cy={C - R + 16} r="4" />
-        </g>
-        <circle cx={C} cy={C} r="7" className="bk-dial__pin" />
-      </svg>
-
-      {SLOTS.map((mins) => {
-        const [x, y] = point(unwrapped(mins));
-        const full = mins % 60 === 0;
-        const label = istTime(mins);
-        return (
-          <button
-            key={mins}
-            type="button"
-            role="radio"
-            aria-checked={value === mins}
-            aria-label={`${label.clock} ${label.ampm} India time${taken.has(mins) ? ', already booked' : ''}`}
-            disabled={taken.has(mins)}
-            className={`bk-slot${full ? ' is-hour' : ''}${value === mins ? ' is-on' : ''}${taken.has(mins) ? ' is-taken' : ''}`}
-            style={{ left: `${(x / SIZE) * 100}%`, top: `${(y / SIZE) * 100}%` }}
-            onClick={() => onPick(mins)}
-          >
-            {full ? label.clock.split(':')[0] : ''}
-          </button>
-        );
-      })}
-
-      <div className="bk-dial__centre" aria-live="polite">
-        {t ? (
-          <>
-            <strong key={value}>{t.clock}</strong>
-            <span>{t.ampm} · India</span>
-          </>
-        ) : (
-          <span className="bk-dial__hint">Tap a time on the dial</span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Pass({ name, day, mins, topic, booked }) {
+function Summary({ day, mins, topic }) {
   const start = day && mins != null ? instant(day, mins) : null;
   const t = mins != null ? istTime(mins) : null;
-  const local = start && !sameZone() ? localTime(start) : null;
+  const rows = [
+    ['Day', day && dayLabel(day, { weekday: 'long', day: 'numeric', month: 'long' }), 'Pick a day'],
+    ['Time', t && `${t.clock} ${t.ampm} IST`, 'Pick a time'],
+    start && !sameZone() && ['Your time', localTime(start)],
+    ['Where', 'Google Meet'],
+    ['About', CONNECT_TOPICS[topic].label.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase())],
+  ].filter(Boolean);
   return (
-    <div className={`bk-pass${booked ? ' is-booked' : ''}`} aria-label="Your booking so far">
-      {booked && (
-        <span className="bk-pass__stamp" aria-hidden="true">
-          Booked
-        </span>
-      )}
-      <div className="bk-pass__main">
-        <div className="bk-pass__top">
-          <span>Boarding pass</span>
-          <span>WLQ · 30</span>
+    <dl className="bk-sum" aria-label="Your booking so far">
+      {rows.map(([label, value, empty]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd className={value ? undefined : 'is-empty'}>{value || empty}</dd>
         </div>
-        <div className="bk-pass__route">
-          <div>
-            <small>From</small>
-            <strong>You</strong>
-          </div>
-          <span className="bk-pass__plane" aria-hidden="true">
-            <i />
-          </span>
-          <div className="is-right">
-            <small>To</small>
-            <strong>Welqor</strong>
-          </div>
-        </div>
-        <dl className="bk-pass__grid">
-          <div className="is-wide">
-            <dt>Passenger</dt>
-            <dd className={name ? '' : 'is-empty'}>{name || 'Your name'}</dd>
-          </div>
-          <div>
-            <dt>Date</dt>
-            <dd className={day ? '' : 'is-empty'} key={day ? dayKey(day) : 'd'}>
-              {day ? dayLabel(day, { weekday: 'short', day: 'numeric', month: 'short' }) : '— — —'}
-            </dd>
-          </div>
-          <div>
-            <dt>Time (IST)</dt>
-            <dd className={t ? '' : 'is-empty'} key={mins ?? 't'}>
-              {t ? `${t.clock} ${t.ampm}` : '--:--'}
-            </dd>
-          </div>
-          <div>
-            <dt>Your time</dt>
-            <dd className={start ? '' : 'is-empty'}>{start ? local || 'Same as IST' : '--:--'}</dd>
-          </div>
-          <div>
-            <dt>Gate</dt>
-            <dd>Google Meet</dd>
-          </div>
-          <div className="is-wide">
-            <dt>About</dt>
-            <dd>{CONNECT_TOPICS[topic].label.replace(/^a /, '')}</dd>
-          </div>
-        </dl>
-      </div>
-      <div className="bk-pass__stub">
-        <span className="bk-pass__len">30</span>
-        <span className="bk-pass__min">min</span>
-        <span className="bk-pass__free">Free</span>
-        <span className="bk-pass__code" aria-hidden="true" />
-      </div>
-    </div>
+      ))}
+    </dl>
   );
 }
 
@@ -377,20 +253,15 @@ export default function BookCall({ initialTopic = 'project' }) {
     setTried(false);
   };
 
-  const weekOf = (d) => dayLabel(d, { month: 'long' });
-
   return (
     <div className="bk">
       <div className="bk__main">
         {/* 1. Day */}
         <section className="bk-step">
-          <h2 className="bk-step__title">
-            <span>1</span> Pick a day
-          </h2>
+          <h2>Pick a day</h2>
           <div className="bk-days" role="radiogroup" aria-label="Pick a day">
             {days.map((d, i) => {
               const on = day && dayKey(day) === dayKey(d);
-              const newMonth = i === 0 || days[i - 1].m !== d.m;
               const full = takenFor(d).size === SLOTS.length;
               return (
                 <button
@@ -399,14 +270,12 @@ export default function BookCall({ initialTopic = 'project' }) {
                   role="radio"
                   aria-checked={Boolean(on)}
                   disabled={full}
-                  className={`bk-day${on ? ' is-on' : ''}${d.dow === 1 && i > 0 ? ' is-week' : ''}${full ? ' is-full' : ''}`}
+                  className={`bk-day${on ? ' is-on' : ''}${d.dow === 1 && i > 0 ? ' is-week' : ''}`}
                   onClick={() => pickDay(d)}
-                  style={{ '--i': i }}
                 >
-                  {newMonth && <span className="bk-day__month">{weekOf(d)}</span>}
-                  <span className="bk-day__dow">{dayLabel(d, { weekday: 'short' })}</span>
-                  <span className="bk-day__num">{d.d}</span>
-                  {full && <span className="bk-day__full">Full</span>}
+                  <span>{dayLabel(d, { weekday: 'short' })}</span>
+                  <strong>{d.d}</strong>
+                  <span>{full ? 'Full' : dayLabel(d, { month: 'short' })}</span>
                 </button>
               );
             })}
@@ -414,47 +283,45 @@ export default function BookCall({ initialTopic = 'project' }) {
         </section>
 
         {/* 2. Time */}
-        <section className={`bk-step bk-step--time${day ? '' : ' is-waiting'}`}>
-          <h2 className="bk-step__title">
-            <span>2</span> Pick a time <small>India time · 30 minutes</small>
-            {loadingSlots && <small className="bk-loading">Checking availability…</small>}
-          </h2>
-          <div className="bk-time">
-            <Dial value={mins} onPick={pickTime} taken={taken} />
-            <div className="bk-time__side">
-              {start && !sameZone() ? (
-                <p className="bk-time__local">
-                  That is <strong>{localTime(start)}</strong> where you are.
-                </p>
-              ) : (
-                <p className="bk-time__local">Slots every half hour, {istTime(SLOTS[0]).clock} AM to 6 PM.</p>
-              )}
-              {day && taken.size > 0 && (
-                <p className="bk-time__legend">
-                  <span aria-hidden="true" /> {taken.size} {taken.size === 1 ? 'slot is' : 'slots are'} already booked on this day.
-                </p>
-              )}
-              <ul className="bk-time__list" aria-label="Times as a list">
-                {SLOTS.map((m) => {
-                  const lt = istTime(m);
-                  return (
-                    <li key={m}>
-                      <button type="button" aria-pressed={mins === m} disabled={taken.has(m)} onClick={() => pickTime(m)}>
-                        {lt.clock} {lt.ampm}
+        <section className="bk-step">
+          <h2>Pick a time</h2>
+          <p className="bk-step__note">
+            {start && !sameZone()
+              ? `India time. That is ${localTime(start)} where you are.`
+              : 'India time. Each call is 30 minutes.'}
+            {loadingSlots && ' Checking availability…'}
+          </p>
+          <div role="radiogroup" aria-label="Pick a time (India time)">
+            {PARTS.map(([part, slots]) => (
+              <div className="bk-times" key={part}>
+                <p>{part}</p>
+                <div>
+                  {slots.map((m) => {
+                    const lt = istTime(m);
+                    const gone = taken.has(m);
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={mins === m}
+                        aria-label={`${lt.clock} ${lt.ampm} India time${gone ? ', already booked' : ''}`}
+                        disabled={gone}
+                        onClick={() => pickTime(m)}
+                      >
+                        {lt.clock}
                       </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* 3. Details */}
         <section className="bk-step">
-          <h2 className="bk-step__title">
-            <span>3</span> Who are we meeting?
-          </h2>
+          <h2>Who are we meeting?</h2>
           <div className="bk-fields">
             <label className="bk-field">
               <span>Your name</span>
@@ -468,16 +335,19 @@ export default function BookCall({ initialTopic = 'project' }) {
               <span>WhatsApp number (optional)</span>
               <input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set} />
             </label>
-            <label className="bk-field">
-              <span>We will talk about</span>
-              <select name="topic" value={form.topic} onChange={set}>
-                {Object.entries(CONNECT_TOPICS).map(([id, x]) => (
-                  <option key={id} value={id}>
-                    {x.label.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase())}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="bk-field">
+              <span id="bk-topic">We will talk about</span>
+              <Dropdown
+                look="field"
+                labelledBy="bk-topic"
+                value={form.topic}
+                onChange={(value) => set({ target: { name: 'topic', value } })}
+                options={Object.entries(CONNECT_TOPICS).map(([value, x]) => ({
+                  value,
+                  label: x.label.replace(/^a /, '').replace(/^./, (c) => c.toUpperCase()),
+                }))}
+              />
+            </div>
             <label className="bk-field">
               <span>Company or website (optional)</span>
               <input name="company" autoComplete="organization" value={form.company} onChange={set} />
@@ -488,41 +358,32 @@ export default function BookCall({ initialTopic = 'project' }) {
       </div>
 
       <aside className="bk__side">
-        <Pass name={form.name.trim()} day={day} mins={mins} topic={form.topic} booked={status === 'done'} />
+        <h2>{status === 'done' ? 'You are booked in.' : 'Your free call'}</h2>
+        <Summary day={day} mins={mins} topic={form.topic} />
 
         {status === 'done' ? (
           <div className="bk-done" role="status">
-            <p className="bk-done__title">You are booked in.</p>
             <p>
               {when}. We will send the Google Meet link to <strong>{form.email.trim()}</strong> within one
               working day.
             </p>
             <div className="bk-done__row">
-              <a className="bk-alt" href={gcalHref} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn--primary" href={gcalHref} target="_blank" rel="noopener noreferrer">
                 Add to Google Calendar
               </a>
-              <button type="button" className="bk-alt" onClick={reset}>
+              <button type="button" className="wk-text" onClick={reset}>
                 Book another time
               </button>
             </div>
           </div>
         ) : (
           <div className="bk-actions">
-            <a className={`bk-wa${ready ? ' is-ready' : ''}`} href={waHref} target="_blank" rel="noopener noreferrer" onClick={onWhatsApp}>
+            <a className="btn btn--primary bk-wa" href={waHref} target="_blank" rel="noopener noreferrer" onClick={onWhatsApp}>
               <WhatsAppIcon className="bk-wa__icon" />
-              <span>
-                Confirm on WhatsApp
-                <small>Preferred · {SITE.whatsappLabel}</small>
-              </span>
+              Confirm on WhatsApp
             </a>
-            <button
-              type="button"
-              className={`bk-submit${ready ? ' is-ready' : ''}`}
-              onClick={onSubmit}
-              disabled={status === 'saving'}
-            >
-              {status === 'saving' ? 'Booking your slot…' : 'Submit booking'}
-              <span aria-hidden="true">&rarr;</span>
+            <button type="button" className="btn bk-submit" onClick={onSubmit} disabled={status === 'saving'}>
+              {status === 'saving' ? 'Booking your slot…' : 'Book it here'}
             </button>
             <p
               className={`bk-actions__note${(tried && !ready) || status === 'taken' || status === 'error' ? ' is-warn' : ''}`}

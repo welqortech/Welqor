@@ -1,0 +1,208 @@
+/* ------------------------------------------------------------------
+   The picture wall: thirteen tiles, edge to edge, around one title.
+   Six columns on a desktop, four on a tablet, three on a phone.
+------------------------------------------------------------------- */
+
+.wl {
+  --cols: 6;
+  --rows: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc(100vw / var(--cols));
+  overflow: hidden;
+  /* The browser leaves the drawings alone until they are nearly on screen, so
+     the top of the page shows sooner. The height is known in advance. */
+  content-visibility: auto;
+  contain-intrinsic-height: calc(100vw / var(--cols) * var(--rows));
+}
+
+/* The tiles join the section's own grid, so the title can sit among them. */
+.wl ul {
+  display: contents;
+}
+
+.wl__title {
+  grid-area: 2 / 3 / span 1 / span 2;
+  display: grid;
+  place-items: center;
+  padding: 0 clamp(16px, 2vw, 40px);
+  background: #fff;
+  text-align: center;
+}
+
+.wl__title h2 {
+  max-width: 13em;
+  font-size: clamp(1.5rem, 0.6rem + 2vw, 3rem);
+  font-weight: 640;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.wl__title span {
+  display: block;
+  text-wrap: balance;
+}
+
+.wl__tile {
+  --name: var(--ink);
+  min-width: 0;
+}
+
+.wl__tile.is-wide {
+  grid-column: span 2;
+}
+
+.wl__tile a {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--tone);
+  color: var(--name);
+  text-decoration: none;
+}
+
+.wl__tile a:focus-visible {
+  outline-color: var(--name);
+  outline-offset: -6px;
+  border-radius: 0;
+}
+
+.wl__name {
+  position: absolute;
+  top: clamp(12px, 1.25vw, 24px);
+  left: clamp(14px, 1.35vw, 26px);
+  z-index: 1;
+  font-size: clamp(0.9375rem, 0.7rem + 0.45vw, 1.375rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.wl__tile svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1);
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) {
+  .wl__tile a:hover svg {
+    transform: scale(1.05);
+  }
+
+  .wl__tile a:hover .wl__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+}
+
+.wl__tile.is-teal {
+  --tone: var(--teal);
+  --name: #fff;
+}
+
+.wl__tile.is-pine {
+  --tone: #2a6a5c;
+  --name: #fff;
+}
+
+.wl__tile.is-clay {
+  --tone: var(--clay);
+  --name: #fff;
+}
+
+.wl__tile.is-sage {
+  --tone: var(--sage);
+}
+
+.wl__tile.is-sand {
+  --tone: #ebdcb4;
+}
+
+.wl__tile.is-gold {
+  --tone: var(--gold);
+}
+
+.wl__tile.is-blush {
+  --tone: #f2d6c6;
+}
+
+.wl__tile.is-bone {
+  --tone: #e6e9e5;
+}
+
+@media (max-width: 1000px) {
+  .wl {
+    --cols: 4;
+    --rows: 5;
+  }
+
+  .wl__title {
+    grid-area: 1 / 1 / span 1 / span 4;
+  }
+
+  .wl__title h2 {
+    font-size: clamp(2rem, 1rem + 4vw, 3.2rem);
+  }
+}
+
+/* Phones: three small columns. The title takes two tiles of the wall and the
+   three wide drawings two each, which fills exactly six rows. */
+@media (max-width: 600px) {
+  .wl {
+    --cols: 3;
+    --rows: 6;
+    grid-auto-flow: dense;
+  }
+
+  .wl__title {
+    grid-area: 1 / 1 / span 1 / span 2;
+    padding: 0 12px 0 20px;
+    place-items: center start;
+    text-align: left;
+  }
+
+  .wl__title h2 {
+    font-size: clamp(1.25rem, 6.2vw, 2rem);
+    text-wrap: wrap;
+  }
+
+  .wl__tile--site.is-wide,
+  .wl__tile--chat.is-wide {
+    grid-column: 2 / span 2;
+  }
+
+  .wl__name {
+    top: 9px;
+    left: 11px;
+    right: 8px;
+    font-size: clamp(0.8125rem, 3.7vw, 1.0625rem);
+    line-height: 1.12;
+  }
+
+  /* in two lines, clear of the hanger's hook */
+  .wl__tile--shirt .wl__name {
+    right: 52%;
+  }
+}
+
+/* The narrowest phones: two names take two lines, so make room under them. */
+@media (max-width: 385px) {
+  .wl__tile--month svg text:first-of-type {
+    display: none;
+  }
+
+  .wl__tile--curve svg {
+    transform: translateY(9%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl__tile a:hover svg {
+    transform: none;
+  }
+}

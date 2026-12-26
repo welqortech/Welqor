@@ -14,10 +14,7 @@
   z-index: 300;
   display: grid;
   place-items: center;
-  background:
-    linear-gradient(rgba(9, 47, 53, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, rgba(9, 47, 53, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
-    var(--paper);
+  background: #f3f5f2; /* the hero's grey, so the zoom lands on the same colour */
   pointer-events: auto;
 }
 
@@ -58,7 +55,6 @@
   to {
     transform: scale(3.2);
     opacity: 0;
-    filter: blur(2px);
   }
 }
 
@@ -66,7 +62,6 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 30px 40px rgba(9, 47, 53, 0.18));
 }
 
 /* ---------- 1. Sketch lines ---------- */
@@ -120,7 +115,7 @@
 }
 
 .ld-fill__bar {
-  fill: #efe9dc;
+  fill: #eef1ed;
   animation-delay: 0.75s;
 }
 
@@ -134,24 +129,24 @@
   animation-delay: 0.86s;
 }
 
-.ld-fill__img {
+.ld-fill__laptop {
   fill: var(--cobalt);
   animation-delay: 0.91s;
 }
 
-.ld-fill__hill {
-  fill: #2f7d6d;
+.ld-fill__tablet {
+  fill: #b85436;
   animation-delay: 0.96s;
 }
 
-.ld-fill__sun {
-  fill: var(--sun);
+.ld-fill__phone {
+  fill: #d8b25c;
   animation-delay: 1.01s;
 }
 
-/* The button fills gold, then gets pressed by the cursor */
+/* The button fills in, then gets pressed by the cursor */
 .ld-fill > .ld-fill__btn {
-  fill: var(--sun);
+  fill: var(--cobalt);
   animation:
     ld-fill 0.42s cubic-bezier(0.3, 1.4, 0.4, 1) 0.96s forwards,
     ld-press 0.21s ease 1.38s;
@@ -160,15 +155,15 @@
 @keyframes ld-press {
   50% {
     transform: scale(0.9);
-    fill: #c49f53;
+    fill: #0b6656;
   }
 }
 
 .ld-btn-text {
   font-family: var(--font);
-  font-size: 10px;
-  font-weight: 700;
-  fill: var(--ink);
+  font-size: 9px;
+  font-weight: 650;
+  fill: #fff;
   opacity: 0;
   animation: ld-show 0.26s ease 1.12s forwards;
 }
@@ -194,13 +189,13 @@
 
 @keyframes ld-cursor {
   to {
-    transform: translate(64px, 162px);
+    transform: translate(172px, 107px);
   }
 }
 
 @keyframes ld-click {
   50% {
-    transform: translate(64px, 162px) scale(0.82);
+    transform: translate(172px, 107px) scale(0.82);
   }
 }
 
@@ -211,7 +206,6 @@
   gap: 16px;
   font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);
   font-weight: 700;
-  font-stretch: 88%;
   letter-spacing: -0.01em;
 }
 
@@ -241,7 +235,7 @@
 
 @keyframes ld-word-last {
   to {
-    color: #b8954a;
+    color: #0b6656;
   }
 }
 

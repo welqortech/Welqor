@@ -1,61 +1,76 @@
 {
   "/": {
-    "title": "Websites, apps and custom software",
-    "description": "Welqor designs and builds websites, mobile apps, custom software and AI tools. Fixed quotes, milestone demos, and code you own."
+    "name": "Home",
+    "title": "Welqor | Software Company in India: Websites, Apps & AI",
+    "description": "Software studio working with clients across India. We build websites, mobile apps, custom software and AI tools, with fixed quotes and code you own."
   },
   "/about": {
-    "title": "About",
-    "description": "Welqor is a software studio in Coimbatore building websites, apps, custom software and AI tools. Founded by Kavinkumar B and Kavinkumar P, who work on every project."
+    "name": "About",
+    "title": "About Us: The Two Founders Behind the Studio",
+    "description": "Welqor is a software studio working with clients across India. Both founders, Kavinkumar B and Kavinkumar P, work on every project."
   },
   "/services": {
-    "title": "Services",
+    "name": "Services",
+    "title": "Website, App & Software Development Services",
     "description": "Websites, web apps, mobile apps, custom software, UI and UX design, AI and automation, and cloud. Seven services, one team, one fixed-quote process."
   },
   "/industries": {
-    "title": "Industries",
-    "description": "What Welqor builds for healthcare, retail, education, finance, logistics, manufacturing, hospitality, real estate and professional services, and what we watch for in each."
+    "name": "Industries",
+    "title": "Software for Healthcare, Retail, Education & More",
+    "description": "What Welqor builds for healthcare, retail, education, finance, logistics, manufacturing, hospitality and real estate, and what we watch for in each."
   },
   "/solutions": {
-    "title": "Solutions",
+    "name": "Solutions",
+    "title": "Custom Software Solutions, Problem First",
     "description": "Start from the problem, not the feature list. Find the one that sounds like yours and see what we would build for it."
   },
   "/technologies": {
-    "title": "Technologies",
+    "name": "Technologies",
+    "title": "Technologies: React, Flutter, Node.js, Python & AI",
     "description": "The tools Welqor builds with: React, Next.js, Flutter, Node.js, Python, PostgreSQL, LLM APIs and the major clouds, and why we pick each."
   },
   "/work": {
-    "title": "Work with us",
+    "name": "How we work",
+    "title": "How We Work: Projects, Teams & Care Plans",
     "description": "Three ways to work with Welqor: a fixed-scope project, a dedicated team, or a care plan for a live site or app. Find the one that fits."
   },
   "/work/project": {
-    "title": "Fixed-scope projects",
+    "name": "Fixed-scope projects",
+    "title": "Fixed-Price Software Projects",
     "description": "A fixed price agreed up front, paid in milestones, with a working build to review at every milestone and a week-by-week timeline in your proposal."
   },
   "/work/team": {
-    "title": "Dedicated teams",
+    "name": "Dedicated teams",
+    "title": "Dedicated Development Teams",
     "description": "A dedicated Welqor team on your roadmap, billed monthly per person. You set the priorities; the same people stay on your product."
   },
   "/work/care": {
-    "title": "Care plans",
+    "name": "Care plans",
+    "title": "Website & App Maintenance Plans",
     "description": "Monthly care for live sites and apps: security updates, bug fixes, tested backups, uptime alerts, small improvements and a plain-language report."
   },
   "/faq": {
-    "title": "FAQs",
+    "name": "FAQs",
+    "title": "FAQs: Pricing, Timelines & Ownership",
     "description": "Answers on pricing, timelines, process, ownership, support and working with Welqor."
   },
   "/support": {
+    "name": "Support Centre",
     "title": "Support Centre",
     "description": "Report a problem with a site or app Welqor looks after. See our hours, response times and what to include so we can fix it fast."
   },
   "/contact": {
-    "title": "Connect with Welqor",
+    "name": "Contact",
+    "title": "Contact Welqor — Book a Free 30-Minute Call",
     "description": "Book a free 30-minute call, message us on WhatsApp, or write to us. One of the founders replies within one working day."
   },
   "/terms": {
+    "name": "Terms & Conditions",
     "title": "Terms & Conditions",
     "description": "The terms that apply when you use the Welqor website or work with Welqor."
   },
   "/privacy": {
+    "name": "Privacy Policy",
     "title": "Privacy Policy",
     "description": "What information Welqor collects through this website, how it is used and stored, and the choices you have."
   }

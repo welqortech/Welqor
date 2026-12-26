@@ -1,12 +1,39 @@
 import { useState } from 'react';
 import { WORK_MODELS, WORK_COMPARE, WORK_QUESTIONS } from '../help-content';
 import { Link } from '../router';
-import useReveal from '../hooks/useReveal';
 import WorkSwitcher from './WorkSwitcher';
-import './WorkHub.css';
+import './Work.css';
 
-export default function WorkHub() {
-  useReveal();
+// The three ways side by side. Rows line up across the columns.
+function Compare() {
+  return (
+    <section className="wh-compare wrap" aria-label="The three ways compared">
+      <ul style={{ '--rows': WORK_COMPARE.length + 1 }}>
+        {WORK_MODELS.map((m) => (
+          <li key={m.id}>
+            <div className="wh-compare__head">
+              <h2>{m.name}</h2>
+              <p>{m.line}</p>
+              <Link className="h-link" to={m.to}>
+                Learn more<span className="sr-only"> about the {m.name.toLowerCase()}</span>
+              </Link>
+            </div>
+            <dl>
+              {WORK_COMPARE.map((r) => (
+                <div key={r.row}>
+                  <dt>{r.row}</dt>
+                  <dd>{r[m.id]}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Chooser() {
   const [answers, setAnswers] = useState({});
   const answered = Object.keys(answers).length;
 
@@ -20,126 +47,70 @@ export default function WorkHub() {
   const best = answered
     ? WORK_MODELS.reduce((a, b) => (scores[b.id] > scores[a.id] ? b : a))
     : null;
-  const max = Math.max(1, ...Object.values(scores));
+  const left = WORK_QUESTIONS.length - answered;
 
   return (
-    <main className="page work-hub" id="main">
-      <section className="wh-hero">
+    <section className="p-band">
+      <div className="wh-quiz h-sec wrap">
+        <h2 className="h-title">Not sure? Answer three questions.</h2>
+        <ol>
+          {WORK_QUESTIONS.map((q, qi) => (
+            <li key={q.q}>
+              <p id={`wq-${qi}`}>{q.q}</p>
+              <div role="group" aria-labelledby={`wq-${qi}`}>
+                {q.options.map((o, oi) => (
+                  <button
+                    key={o.label}
+                    type="button"
+                    aria-pressed={answers[qi] === oi}
+                    onClick={() => setAnswers((a) => ({ ...a, [qi]: oi }))}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="wh-quiz__result" aria-live="polite">
+          {best ? (
+            <>
+              <p>{left ? `Leaning towards, with ${left} to go` : 'Your best fit'}</p>
+              <strong>{best.name}</strong>
+              <p>{best.line}</p>
+              <div className="wh-quiz__go">
+                <Link className="btn btn--primary" to={best.to}>
+                  See how it works
+                </Link>
+                <button type="button" className="wk-text" onClick={() => setAnswers({})}>
+                  Start again
+                </button>
+              </div>
+            </>
+          ) : (
+            <p>Your match will show here.</p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function WorkHub() {
+  return (
+    <main className="page work-page" id="main">
+      <section className="p-hero">
         <div className="wrap">
           <WorkSwitcher current="/work" />
-          <h1 className="display wh-hero__title">
-            Three ways in. <em>Switch any time.</em>
-          </h1>
-          <p className="wh-hero__lede">
+          <h1 className="p-title">Three ways in. Switch any time.</h1>
+          <p className="p-lede">
             Most clients start with a project, keep a care plan after launch, and bring in a team
             when the roadmap grows. Pick the one that matches where you are today.
           </p>
         </div>
-
-        <ul className="wh-lanes wrap">
-          {WORK_MODELS.map((m, i) => (
-            <li key={m.id} className={`wh-lane wh-lane--${m.tone}`}>
-              <Link to={m.to}>
-                <span className="wh-lane__num">0{i + 1}</span>
-                <span className="wh-lane__name">{m.name}</span>
-                <span className="wh-lane__line">{m.line}</span>
-                <span className="wh-lane__go" aria-hidden="true">
-                  &rarr;
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
-
-      <section className="wh-quiz section">
-        <div className="wh-quiz__grid wrap">
-          <div>
-            <h2 className="section-title">Not sure? Answer three questions.</h2>
-            <ol className="wh-qs">
-              {WORK_QUESTIONS.map((q, qi) => (
-                <li key={q.q} className="wh-q">
-                  <p className="wh-q__text" id={`wq-${qi}`}>
-                    <span>{qi + 1}</span>
-                    {q.q}
-                  </p>
-                  <div className="wh-q__opts" role="group" aria-labelledby={`wq-${qi}`}>
-                    {q.options.map((o, oi) => (
-                      <button
-                        key={o.label}
-                        type="button"
-                        aria-pressed={answers[qi] === oi}
-                        onClick={() => setAnswers((a) => ({ ...a, [qi]: oi }))}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <aside className={`wh-result${best ? ` is-${best.tone}` : ''}`} aria-live="polite">
-            <p className="wh-result__label">
-              {answered === 0
-                ? 'Your match'
-                : answered < WORK_QUESTIONS.length
-                  ? `Leaning towards (${answered} of ${WORK_QUESTIONS.length})`
-                  : 'Your best fit'}
-            </p>
-            <p className="wh-result__name">{best ? best.name : 'Waiting for answers'}</p>
-            <ul className="wh-result__bars">
-              {WORK_MODELS.map((m) => (
-                <li key={m.id}>
-                  <span>{m.short}</span>
-                  <span className="wh-result__track">
-                    <span style={{ '--v': scores[m.id] / max }} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {best && (
-              <Link className="wh-result__go" to={best.to}>
-                See how it works &rarr;
-              </Link>
-            )}
-            {answered > 0 && (
-              <button type="button" className="wh-result__reset" onClick={() => setAnswers({})}>
-                Start again
-              </button>
-            )}
-          </aside>
-        </div>
-      </section>
-
-      <section className="wh-compare section">
-        <div className="wrap">
-          <h2 className="section-title wh-compare__title">Side by side</h2>
-          <div className="wh-table" role="table" aria-label="Ways to work compared">
-            <div className="wh-row wh-row--head" role="row">
-              <span role="columnheader" />
-              {WORK_MODELS.map((m) => (
-                <span role="columnheader" key={m.id} className={`wh-th wh-th--${m.tone}`}>
-                  <Link to={m.to}>{m.name}</Link>
-                </span>
-              ))}
-            </div>
-            {WORK_COMPARE.map((r, i) => (
-              <div className="wh-row reveal" role="row" key={r.row} style={{ '--d': i }}>
-                <span role="rowheader" className="wh-row__label">
-                  {r.row}
-                </span>
-                {WORK_MODELS.map((m) => (
-                  <span role="cell" key={m.id} data-label={m.short}>
-                    {r[m.id]}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Compare />
+      <Chooser />
     </main>
   );
 }

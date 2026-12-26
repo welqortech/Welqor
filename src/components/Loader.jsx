@@ -4,7 +4,7 @@ import './Loader.css';
    Entry loader: a web page gets designed and built in front of you.
 
    1. Sketch  - thin ink lines draw a wireframe page
-   2. Build   - the wireframe fills with colour and becomes a design
+   2. Build   - the wireframe fills with colour and becomes the home page
    3. Launch  - a cursor clicks the button, and the little page zooms
                 toward you and becomes the real site
 
@@ -27,33 +27,30 @@ export default function Loader({ phase }) {
             <g className="ld-fill">
               <rect className="ld-fill__frame" x="4" y="4" width="312" height="202" rx="16" />
               <rect className="ld-fill__bar" x="4" y="4" width="312" height="26" rx="16" />
-              <rect className="ld-fill__logo" x="20" y="44" width="16" height="16" rx="4" />
-              <rect className="ld-fill__h1" x="20" y="84" width="128" height="14" rx="5" />
-              <rect className="ld-fill__h1" x="20" y="104" width="96" height="14" rx="5" />
-              <rect className="ld-fill__btn" x="20" y="154" width="74" height="24" rx="12" />
-              <rect className="ld-fill__img" x="176" y="74" width="124" height="108" rx="14" />
-              <circle className="ld-fill__sun" cx="270" cy="102" r="10" />
-              <path className="ld-fill__hill" d="M176 160l34-34 26 24 18-16 46 34a14 14 0 0 1-14 14H190a14 14 0 0 1-14-14z" />
+              <rect className="ld-fill__logo" x="20" y="12" width="10" height="10" rx="2.5" />
+              <rect className="ld-fill__h1" x="80" y="50" width="160" height="16" rx="5" />
+              <rect className="ld-fill__btn" x="128" y="94" width="64" height="20" rx="10" />
+              <path className="ld-fill__laptop" d="M84 206v-66a8 8 0 0 1 8-8h136a8 8 0 0 1 8 8v66z" />
+              <path className="ld-fill__tablet" d="M40 206v-46a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v46z" />
+              <path className="ld-fill__phone" d="M242 206v-42a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v42z" />
             </g>
 
             {/* sketch lines (step 1) */}
             <g className="ld-lines" fill="none" strokeLinecap="round" strokeLinejoin="round">
               <rect style={{ '--i': 0 }} x="4" y="4" width="312" height="202" rx="16" pathLength="1" />
               <path style={{ '--i': 1 }} d="M4 30h312" pathLength="1" />
-              <circle style={{ '--i': 1 }} cx="18" cy="17" r="3.5" pathLength="1" />
-              <circle style={{ '--i': 1 }} cx="30" cy="17" r="3.5" pathLength="1" />
-              <rect style={{ '--i': 2 }} x="20" y="44" width="16" height="16" rx="4" pathLength="1" />
-              <path style={{ '--i': 2 }} d="M200 52h22M234 52h22M268 52h32" pathLength="1" />
-              <path style={{ '--i': 3 }} d="M20 91h128M20 111h96" pathLength="1" />
-              <path style={{ '--i': 4 }} d="M20 134h116" pathLength="1" />
-              <rect style={{ '--i': 4 }} x="20" y="154" width="74" height="24" rx="12" pathLength="1" />
-              <rect style={{ '--i': 3 }} x="176" y="74" width="124" height="108" rx="14" pathLength="1" />
-              <path style={{ '--i': 5 }} d="M176 160l34-34 26 24 18-16 46 34" pathLength="1" />
-              <circle style={{ '--i': 5 }} cx="270" cy="102" r="10" pathLength="1" />
+              <rect style={{ '--i': 2 }} x="20" y="12" width="10" height="10" rx="2.5" pathLength="1" />
+              <path style={{ '--i': 2 }} d="M200 17h22M234 17h22M268 17h32" pathLength="1" />
+              <path style={{ '--i': 3 }} d="M80 58h160" pathLength="1" />
+              <path style={{ '--i': 3 }} d="M106 80h108" pathLength="1" />
+              <rect style={{ '--i': 4 }} x="128" y="94" width="64" height="20" rx="10" pathLength="1" />
+              <path style={{ '--i': 4 }} d="M84 206v-66a8 8 0 0 1 8-8h136a8 8 0 0 1 8 8v66" pathLength="1" />
+              <path style={{ '--i': 5 }} d="M40 206v-46a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v46" pathLength="1" />
+              <path style={{ '--i': 5 }} d="M242 206v-42a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v42" pathLength="1" />
             </g>
 
             {/* button label appears once it is built */}
-            <text className="ld-btn-text" x="57" y="170" textAnchor="middle">
+            <text className="ld-btn-text" x="160" y="107.3" textAnchor="middle">
               Launch
             </text>
 

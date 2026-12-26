@@ -1,20 +1,26 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-// Self-hosted font, so no visitor IPs go to Google Fonts.
-import '@fontsource-variable/bricolage-grotesque/standard.css';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import './styles/fonts.css';
 import './styles/base.css';
 import { inject } from '@vercel/analytics';
 import App from './App';
+import { currentPath, setServerPath } from './router';
 
 // Vercel Web Analytics: cookie-free page views (turn it on in the Vercel
 // project under Analytics). Route changes are picked up automatically.
 inject();
 
-// The page arrives pre-rendered (scripts/prerender.js). React renders it
-// again on top, so live parts such as clocks and the booking calendar
-// start from the visitor's real time rather than the build's.
-createRoot(document.getElementById('root')).render(
+// The page arrives pre-rendered (scripts/prerender.js) and React takes it over
+// as it is. That is much lighter on a phone than building it all again.
+// These two pages show times and dates straight away, so there React starts
+// afresh with the visitor's clock instead of the build's.
+const LIVE = ['/contact', '/support'];
+const root = document.getElementById('root');
+const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
+setServerPath(currentPath());
+if (root.hasChildNodes() && !LIVE.includes(currentPath())) hydrateRoot(root, app);
+else createRoot(root).render(app);
