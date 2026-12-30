@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePath, scrollToHash } from './router';
+import { isDeep, loadDeep, deepReady, deepPage } from './deep';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import Loader from './components/Loader';
@@ -19,6 +20,7 @@ import Connect from './pages/Connect';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import NotFound from './pages/NotFound';
+import './pages/Deep.css';
 import SEO from './seo.json';
 import { SITE_URL } from './config';
 
@@ -41,6 +43,8 @@ const PAGES = {
   '/terms': Terms,
   '/privacy': Privacy,
 };
+// The service pages and guides come from their own file: see deep.js.
+const pageAt = (path) => PAGES[path] || deepPage(path);
 
 const NOT_FOUND = { title: 'Page not found', description: SEO['/'].description };
 
@@ -84,7 +88,7 @@ const skipIntro = () => reduceMotion() || !onComputer() || introSeen();
 // Same rules as webpack.config.js, which writes the first page's head.
 const fullTitle = (title) => (title.includes('Welqor') ? title : `${title} | Welqor`);
 const ogImageFor = (route) =>
-  `${SITE_URL}/og/${route === '/' || !PAGES[route] ? 'home' : route.slice(1).replace(/\//g, '-')}.png`;
+  `${SITE_URL}/og/${route === '/' || !SEO[route] ? 'home' : route.slice(1).replace(/\//g, '-')}.png`;
 
 export default function App() {
   const path = usePath(); // where the URL is now
@@ -95,8 +99,8 @@ export default function App() {
   const [phase, setPhase] = useState('idle');
   const first = useRef(true);
 
-  const Page = PAGES[shown] || NotFound;
-  const meta = (PAGES[shown] && SEO[shown]) || NOT_FOUND;
+  const Page = pageAt(shown) || NotFound;
+  const meta = (pageAt(shown) && SEO[shown]) || NOT_FOUND;
 
   // The home page's HTML hides the pre-rendered content until the loader is
   // up (see public/index.html), so it does not flash first. Show it now.
@@ -117,6 +121,21 @@ export default function App() {
   // Page change: instant, except when going back to the home page.
   useEffect(() => {
     if (path === shown) return undefined;
+    // A service page or guide: fetch that file first, then change the page. If
+    // it cannot be fetched, let the browser open the saved page itself.
+    if (isDeep(path) && !deepReady()) {
+      let current = true;
+      loadDeep()
+        .then(() => {
+          if (!current) return;
+          setPhase('idle');
+          setShown(path);
+        })
+        .catch(() => window.location.reload());
+      return () => {
+        current = false;
+      };
+    }
     if (path !== HOME || skipIntro()) {
       setPhase('idle');
       setShown(path);

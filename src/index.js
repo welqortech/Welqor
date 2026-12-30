@@ -5,6 +5,7 @@ import './styles/base.css';
 import { inject } from '@vercel/analytics';
 import App from './App';
 import { currentPath, setServerPath } from './router';
+import { isDeep, loadDeep } from './deep';
 
 // Vercel Web Analytics: cookie-free page views (turn it on in the Vercel
 // project under Analytics). Route changes are picked up automatically.
@@ -22,5 +23,11 @@ const app = (
   </StrictMode>
 );
 setServerPath(currentPath());
-if (root.hasChildNodes() && !LIVE.includes(currentPath())) hydrateRoot(root, app);
-else createRoot(root).render(app);
+const start = () => {
+  if (root.hasChildNodes() && !LIVE.includes(currentPath())) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+};
+// A service page or guide needs its own file first. The saved page is already
+// on screen, and its links still work, so nobody waits for this.
+if (isDeep(currentPath())) loadDeep().then(start);
+else start();

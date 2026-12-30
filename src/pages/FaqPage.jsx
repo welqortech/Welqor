@@ -30,9 +30,9 @@ function Highlight({ text, words }) {
   );
 }
 
-function Question({ item, id, open, onToggle, words }) {
+function Question({ item, id, open, onToggle, words, hidden }) {
   return (
-    <li className={`fq-q${open ? ' is-open' : ''}`}>
+    <li className={`fq-q${open ? ' is-open' : ''}`} hidden={hidden}>
       <h3>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle}>
           <span className="fq-q__text">
@@ -196,8 +196,7 @@ export default function FaqPage() {
 
           {groups.map((g) => {
             const limit = searching ? g.matches.length : shown[g.id];
-            const visible = g.matches.slice(0, limit);
-            const left = g.matches.length - visible.length;
+            const left = Math.max(0, g.matches.length - limit);
             return (
               <section className="fq-section" id={`fq-${g.id}`} key={g.id}>
                 <header className="fq-section__head">
@@ -206,7 +205,9 @@ export default function FaqPage() {
                 </header>
 
                 <ul className="fq-list">
-                  {visible.map((it) => {
+                  {/* All of them are in the page, so search engines can read every
+                      answer; the ones past the limit wait for "Show more". */}
+                  {g.matches.map((it, i) => {
                     const key = `${g.id}-${g.items.indexOf(it)}`;
                     return (
                       <Question
@@ -214,6 +215,7 @@ export default function FaqPage() {
                         id={`fqa-${key}`}
                         item={it}
                         words={words}
+                        hidden={i >= limit}
                         open={searching || open.has(key)}
                         onToggle={() => toggle(key)}
                       />

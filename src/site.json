@@ -1,9 +1,21 @@
 {
   "url": "https://www.welqor.in",
   "googleSiteVerification": "",
+  "bingSiteVerification": "",
+  "indexNowKey": "d8afb1270902c3aacb52682d8487e1c2",
   "email": "hello@welqor.in",
   "phone": "+918300083671",
   "country": "IN",
-  "founders": ["Kavinkumar B", "Kavinkumar P"],
+  "slogan": "Code that moves business",
+  "founders": [
+    {
+      "name": "Kavinkumar B",
+      "jobTitle": "Co-founder, Engineering"
+    },
+    {
+      "name": "Kavinkumar P",
+      "jobTitle": "Co-founder, AI"
+    }
+  ],
   "sameAs": []
 }

@@ -91,8 +91,8 @@ export default function About() {
         <div className="wrap">
           <h1 className="p-title">Two Kavinkumars. One studio.</h1>
           <p className="p-lede">
-            Welqor is a software studio working with clients across India. We design and build websites,
-            apps, custom software and AI tools. It was started by two friends who have shared a name since
+            Welqor is a software studio in India, working with businesses anywhere in the world. We design and
+            build websites, apps, custom software and AI tools. It was started by two friends who have shared a name since
             Class 5.
           </p>
         </div>

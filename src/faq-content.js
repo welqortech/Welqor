@@ -51,6 +51,7 @@ export const FAQ_GROUPS = [
       {
         q: 'How much does a project cost?',
         a: 'It depends on what you need. After the first call we send a written, fixed quote, so you know the full cost before anything starts.',
+        link: { to: '/guides/website-cost-in-india', label: 'What websites cost in India' },
       },
       {
         q: 'How do payments work?',
@@ -177,6 +178,7 @@ export const FAQ_GROUPS = [
       {
         q: 'Do you build for both Android and iOS?',
         a: 'Yes, usually from one shared codebase, which keeps the cost down. Native features such as camera, maps and notifications are supported.',
+        link: { to: '/guides/android-or-iphone-app-first', label: 'Android or iPhone first?' },
       },
       {
         q: 'Do you handle App Store and Play Store submission?',
@@ -200,6 +202,7 @@ export const FAQ_GROUPS = [
       {
         q: 'What can AI realistically do for my business?',
         a: 'Answer common questions from your own documents, read invoices and forms, draft routine replies, and move data between tools. It works best on repetitive tasks with clear rules.',
+        link: { to: '/guides/chatbot-or-ai-assistant', label: 'Simple chatbot or AI assistant?' },
       },
       {
         q: 'Is our data safe with AI tools?',

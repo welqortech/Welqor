@@ -3,6 +3,12 @@
 import { renderToString } from 'react-dom/server';
 import App from './App';
 import { setServerPath } from './router';
+import { loadDeep } from './deep';
+
+export { isDeep } from './deep';
+
+// Wait for this before calling render().
+export const ready = loadDeep();
 
 export function render(path) {
   setServerPath(path);

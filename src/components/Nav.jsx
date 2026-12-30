@@ -6,7 +6,7 @@ import './Nav.css';
 export const PAGES = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
-  { to: '/services', label: 'Services' },
+  { to: '/services', label: 'Services', match: '/services' },
   { to: '/industries', label: 'Industries' },
   { to: '/solutions', label: 'Solutions' },
   { to: '/technologies', label: 'Technologies' },

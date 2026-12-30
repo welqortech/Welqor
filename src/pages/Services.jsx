@@ -1,4 +1,5 @@
 import { SERVICE_DETAILS } from '../pages-content';
+import SEO from '../seo.json';
 import { Link } from '../router';
 import NextStep from '../components/NextStep';
 import Drawing from '../home/Drawing';
@@ -16,6 +17,16 @@ const PICTURES = {
   care: ['month', 'blush'],
 };
 
+// The pages that say more about each service (named in seo.json).
+const MORE = {
+  websites: ['website-development', 'ecommerce-development'],
+  'web-apps': ['web-app-development'],
+  'mobile-apps': ['mobile-app-development', 'android-app-development', 'ios-app-development'],
+  'custom-software': ['custom-software-development', 'erp-software-development', 'crm-development'],
+  design: ['ui-ux-design'],
+  ai: ['ai-development', 'ai-chatbot-development', 'business-automation'],
+};
+
 function Picture({ id }) {
   const [name, tone, part] = PICTURES[id];
   return (
@@ -30,10 +41,10 @@ export default function Services() {
     <main className="page services-page" id="main">
       <section className="p-hero">
         <div className="wrap">
-          <h1 className="p-title">Seven things, done properly.</h1>
+          <h1 className="p-title">Websites, apps and software, done properly.</h1>
           <p className="p-lede">
-            Each one can be booked on its own or combined into a single project. Same team, same
-            fixed-quote process, whichever you choose.
+            Seven services, from a first website to ERP, AI and cloud. Book one on its own or combine them
+            into a single project, with the same team and a fixed quote.
           </p>
           <nav aria-label="Services on this page">
             <ul className="sv-index">
@@ -83,6 +94,17 @@ export default function Services() {
                   <dd>{s.tools.join(', ')}</dd>
                 </div>
               </dl>
+              {MORE[s.slug] && (
+                <ul className="sv-item__more">
+                  {MORE[s.slug].map((m) => (
+                    <li key={m}>
+                      <Link className="h-link" to={`/services/${m}`}>
+                        {SEO[`/services/${m}`].name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
         ))}

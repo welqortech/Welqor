@@ -2,17 +2,82 @@
   "/": {
     "name": "Home",
     "title": "Welqor | Software Company in India: Websites, Apps & AI",
-    "description": "Software studio working with clients across India. We build websites, mobile apps, custom software and AI tools, with fixed quotes and code you own."
+    "description": "Welqor is a software company in India working with businesses worldwide. Websites, mobile apps, ERP, custom software and AI, at a fixed price. You own the code."
   },
   "/about": {
     "name": "About",
     "title": "About Us: The Two Founders Behind the Studio",
-    "description": "Welqor is a software studio working with clients across India. Both founders, Kavinkumar B and Kavinkumar P, work on every project."
+    "description": "Welqor is a software studio in India working with businesses anywhere in the world. Both founders, Kavinkumar B and Kavinkumar P, work on every project."
   },
   "/services": {
     "name": "Services",
     "title": "Website, App & Software Development Services",
-    "description": "Websites, web apps, mobile apps, custom software, UI and UX design, AI and automation, and cloud. Seven services, one team, one fixed-quote process."
+    "description": "Websites, online stores, web apps, Android and iOS apps, ERP, CRM, AI chatbots, automation and design. One team, one fixed-quote process."
+  },
+  "/services/website-development": {
+    "name": "Website development",
+    "title": "Website Development Company in India",
+    "description": "Fast, easy-to-edit business websites, live in two to four weeks. Fixed price in writing, built for phones and Google, and you own everything."
+  },
+  "/services/ecommerce-development": {
+    "name": "Ecommerce website development",
+    "title": "Ecommerce Website Development Company",
+    "description": "Online stores with stock counted by size and colour, UPI, cards and cash on delivery, and refunds that run themselves. Shopify or custom."
+  },
+  "/services/web-app-development": {
+    "name": "Web app development",
+    "title": "Web App Development Company: SaaS & Portals",
+    "description": "SaaS products, customer portals, dashboards and booking systems, built in six to twelve weeks at a fixed price. Try a working build at every milestone."
+  },
+  "/services/mobile-app-development": {
+    "name": "Mobile app development",
+    "title": "Mobile App Development Company in India",
+    "description": "Android and iPhone apps from one codebase, designed, built and taken through store review in 8 to 14 weeks. Fixed price, and the code is yours."
+  },
+  "/services/android-app-development": {
+    "name": "Android app development",
+    "title": "Android App Development Services",
+    "description": "Android apps in Kotlin or Flutter, tested on low-cost phones and slow networks, with Google Play testing and review handled for you."
+  },
+  "/services/ios-app-development": {
+    "name": "iOS app development",
+    "title": "iOS App Development: iPhone & iPad Apps",
+    "description": "iPhone and iPad apps in Swift or Flutter, with TestFlight builds from early on and App Store review handled until your app is approved."
+  },
+  "/services/custom-software-development": {
+    "name": "Custom software development",
+    "title": "Custom Software Development Company in India",
+    "description": "Software built around the way your team works, when ready-made tools almost fit. Fixed quote, a working build at each milestone, code you own."
+  },
+  "/services/erp-software-development": {
+    "name": "ERP software development",
+    "title": "Custom ERP Software for Small Business",
+    "description": "ERP for stock, orders, purchasing, production and accounts, built one module at a time. First modules in 6 to 16 weeks, at a fixed price."
+  },
+  "/services/crm-development": {
+    "name": "CRM development",
+    "title": "Custom CRM Development Company",
+    "description": "A CRM that captures every lead from your website, WhatsApp and phone, reminds you to follow up, and sends the quote from the same screen."
+  },
+  "/services/ai-development": {
+    "name": "AI development",
+    "title": "AI Development Company: Assistants & Tools",
+    "description": "AI that answers from your documents, reads invoices and listens to customers. Starts with a small pilot on your data, so you see results before you commit."
+  },
+  "/services/ai-chatbot-development": {
+    "name": "AI chatbot development",
+    "title": "AI Chatbot Development for WhatsApp & Web",
+    "description": "Chatbots that answer from your own information, take bookings and orders on WhatsApp or your website, and pass the chat to a person when unsure."
+  },
+  "/services/business-automation": {
+    "name": "Business process automation",
+    "title": "Business Process Automation Services",
+    "description": "Connect the tools you already use so payments, invoices, reports and updates move on their own. We start with the task that saves the most hours."
+  },
+  "/services/ui-ux-design": {
+    "name": "UI and UX design",
+    "title": "UI/UX Design Services for Apps & Websites",
+    "description": "Click through your app or website before anyone builds it. Research, wireframes, finished screens and a design system, in two to six weeks."
   },
   "/industries": {
     "name": "Industries",
@@ -48,6 +113,36 @@
     "name": "Care plans",
     "title": "Website & App Maintenance Plans",
     "description": "Monthly care for live sites and apps: security updates, bug fixes, tested backups, uptime alerts, small improvements and a plain-language report."
+  },
+  "/guides": {
+    "name": "Guides",
+    "title": "Guides to Software Costs and Choices",
+    "description": "Short, honest guides on what websites, apps, ERP and chatbots cost and how to choose, with a source beside every outside number."
+  },
+  "/guides/website-cost-in-india": {
+    "name": "What a website costs in India",
+    "title": "Website Cost in India: Real Prices, With Sources",
+    "description": "What freelancers, agencies and online stores charge in India, with sources, what moves the price, and which costs come back every year."
+  },
+  "/guides/android-or-iphone-app-first": {
+    "name": "Android or iPhone app first",
+    "title": "Android or iPhone App First? The Real Numbers",
+    "description": "Android is on 95% of phones in India, iPhone on 57% in the US. Compare store fees, testing rules and when one shared app is the better choice."
+  },
+  "/guides/custom-vs-ready-made-software": {
+    "name": "Custom or ready-made software",
+    "title": "Custom vs Ready-Made Software: How to Choose",
+    "description": "A simple ten-task test for choosing between ready-made and custom ERP, CRM or stock software, and what almost nobody should build."
+  },
+  "/guides/chatbot-or-ai-assistant": {
+    "name": "Simple chatbot or AI assistant",
+    "title": "Chatbot vs AI Assistant: Which Do You Need?",
+    "description": "When a simple menu bot beats AI, when AI earns its cost, how to stop wrong answers, and what WhatsApp charges businesses for messages."
+  },
+  "/guides/choose-a-software-company": {
+    "name": "How to choose a software company",
+    "title": "How to Choose a Software Development Company",
+    "description": "Ten questions to ask before you pay anyone, the warning signs, and an honest comparison of freelancers, small studios and large agencies."
   },
   "/faq": {
     "name": "FAQs",

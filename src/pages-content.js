@@ -8,7 +8,7 @@
 export const ABOUT = {
   // The company at a glance (the "The studio" section).
   studio: [
-    { label: 'Who we work with', value: 'Businesses, schools and hospitals across India' },
+    { label: 'Who we work with', value: 'Businesses, schools and hospitals, in India and anywhere else' },
     { label: 'Founders', value: 'Kavinkumar B and Kavinkumar P' },
     { label: 'What we build', value: 'Websites, web and mobile apps, custom software, AI and automation' },
     { label: 'How we work', value: 'Fixed quotes, a working build at every milestone, code you own' },

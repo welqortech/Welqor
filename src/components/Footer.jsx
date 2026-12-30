@@ -9,10 +9,32 @@ import './Footer.css';
 
 const COLUMNS = [
   {
+    title: 'Services',
+    links: [
+      { to: '/services/website-development', label: 'Websites' },
+      { to: '/services/ecommerce-development', label: 'Online stores' },
+      { to: '/services/web-app-development', label: 'Web apps' },
+      { to: '/services/mobile-app-development', label: 'Mobile apps' },
+      { to: '/services/android-app-development', label: 'Android apps' },
+      { to: '/services/ios-app-development', label: 'iPhone apps' },
+    ],
+  },
+  {
+    title: 'Software and AI',
+    links: [
+      { to: '/services/custom-software-development', label: 'Custom software' },
+      { to: '/services/erp-software-development', label: 'ERP software' },
+      { to: '/services/crm-development', label: 'CRM software' },
+      { to: '/services/ai-development', label: 'AI software' },
+      { to: '/services/ai-chatbot-development', label: 'AI chatbots' },
+      { to: '/services/business-automation', label: 'Automation' },
+    ],
+  },
+  {
     title: 'Company',
     links: [
       { to: '/about', label: 'About' },
-      { to: '/services', label: 'Services' },
+      { to: '/services', label: 'All services' },
       { to: '/solutions', label: 'Solutions' },
       { to: '/industries', label: 'Industries' },
       { to: '/technologies', label: 'Technologies' },
@@ -30,6 +52,7 @@ const COLUMNS = [
   {
     title: 'Help',
     links: [
+      { to: '/guides', label: 'Guides' },
       { to: '/faq', label: 'FAQs' },
       { to: '/support', label: 'Support Centre' },
       { to: '/contact', label: 'Connect with Welqor' },
@@ -92,8 +115,8 @@ export default function Footer() {
           <div className="ft__say">
             <Logo tone="light" />
             <p className="ft__line">
-              We design, build and look after websites, mobile apps, custom software and AI tools for clients across
-              India.
+              We design, build and look after websites, mobile apps, custom software and AI tools for businesses
+              anywhere in the world.
             </p>
             <div className="ft__ways">
               <a className="btn ft__wa" href={whatsappLink('Hi Welqor, ')} target="_blank" rel="noopener noreferrer">

@@ -1,10 +1,12 @@
 // Makes the share images and app icons in public/. Run it by hand after
 // changing a page title in src/seo.json, then commit the results:
 //
-//   node scripts/make-images.js
+//   node scripts/make-images.js                 every card, and the icons
+//   node scripts/make-images.js /faq /guides    only these pages
 //
 // It needs Chrome or Edge on this computer (set CHROME=path to choose one),
 // so it is not part of `npm run build`: Vercel just copies the PNGs.
+// The share cards are made four at a time.
 //
 //   public/og/<page>.png      1200x630 share card per page (WhatsApp, LinkedIn, X)
 //   public/apple-touch-icon.png  180x180, iPhone home screen
@@ -14,7 +16,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const { pathToFileURL } = require('url');
 const SEO = require('../src/seo.json');
 const { ogSlug } = require('../webpack.config.js');
@@ -52,11 +55,15 @@ const mark = (size, tile = '#092F35') => `
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-function shot(html, file, width, height, transparent = false) {
+const run = promisify(execFile);
+
+// `lane` keeps browsers that run side by side out of each other's profile.
+async function shot(html, file, width, height, transparent = false, lane = 0) {
   const src = path.join(TMP, `${path.basename(file)}.html`);
   fs.writeFileSync(src, `<!doctype html><meta charset="utf-8">${html}`);
-  execFileSync(BROWSER, [
+  await run(BROWSER, [
     '--headless=new',
+    `--user-data-dir=${path.join(TMP, `profile-${lane}`)}`,
     '--disable-gpu',
     '--hide-scrollbars',
     '--force-device-scale-factor=1',
@@ -64,7 +71,7 @@ function shot(html, file, width, height, transparent = false) {
     `--window-size=${width},${height}`,
     `--screenshot=${file}`,
     pathToFileURL(src).href,
-  ], { stdio: 'ignore' });
+  ], { timeout: 30000 });
   if (!fs.existsSync(file)) throw new Error(`Screenshot failed: ${file}`);
 }
 
@@ -96,52 +103,72 @@ function card(title) {
     <div class="brand">${mark(56, '#F3EFE6').replace('#FFFFFF', '#092F35')}welqor</div>
     <h1>${esc(headline)}</h1>
     <p class="line">Websites · Apps · Custom software · AI</p>
-    <div class="foot"><span>welqor.in</span><span>Clients across India</span></div>
+    <div class="foot"><span>welqor.in</span><span>Code that moves business</span></div>
   </div>`;
 }
 
-fs.mkdirSync(path.join(PUBLIC, 'og'), { recursive: true });
-for (const [route, page] of Object.entries(SEO)) {
-  const file = path.join(PUBLIC, 'og', `${ogSlug(route)}.png`);
-  shot(card(route === '/' ? 'Websites, apps and custom software, built properly.' : page.title), file, 1200, 630);
-  console.log(`og/${ogSlug(route)}.png`);
+async function main() {
+  fs.mkdirSync(path.join(PUBLIC, 'og'), { recursive: true });
+  const only = process.argv.slice(2);
+  const unknown = only.filter((r) => !SEO[r]);
+  if (unknown.length) throw new Error(`Not in src/seo.json: ${unknown.join(', ')}`);
+  const queue = Object.entries(SEO).filter(([route]) => !only.length || only.includes(route));
+  await Promise.all(
+    [1, 2, 3, 4].map(async (lane) => {
+      while (queue.length) {
+        const [route, page] = queue.shift();
+        const file = path.join(PUBLIC, 'og', `${ogSlug(route)}.png`);
+        const title = route === '/' ? 'Websites, apps and custom software, built properly.' : page.title;
+        await shot(card(title), file, 1200, 630, false, lane);
+        console.log(`og/${ogSlug(route)}.png`);
+      }
+    })
+  );
+
+  if (only.length) return;
+
+  // ---------- Icons ----------
+
+  // Home-screen icons: full-bleed tile colour (the phone rounds the corners).
+  const solid = (size) => `
+    <style>* { margin: 0 } body { width: ${size}px; height: ${size}px; background: #092F35;
+      display: grid; place-items: center; overflow: hidden }</style>
+    ${mark(Math.round(size * 0.78), '')}`;
+  await shot(solid(180), path.join(PUBLIC, 'apple-touch-icon.png'), 180, 180);
+  await shot(solid(192), path.join(PUBLIC, 'icon-192.png'), 192, 192);
+  await shot(solid(512), path.join(PUBLIC, 'icon-512.png'), 512, 512);
+  console.log('apple-touch-icon.png, icon-192.png, icon-512.png');
+
+  // favicon.ico: the same shape as favicon.svg, PNG images inside an ICO wrapper.
+  const sizes = [16, 32, 48];
+  const pngs = [];
+  for (const s of sizes) {
+    const file = path.join(TMP, `fav-${s}.png`);
+    await shot(`<style>*{margin:0}body{width:${s}px;height:${s}px;overflow:hidden}</style>${mark(s)}`, file, s, s, true);
+    pngs.push(fs.readFileSync(file));
+  }
+  const header = Buffer.alloc(6 + 16 * sizes.length);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: icon
+  header.writeUInt16LE(sizes.length, 4);
+  let offset = header.length;
+  sizes.forEach((s, i) => {
+    const e = 6 + 16 * i;
+    header.writeUInt8(s, e); // width
+    header.writeUInt8(s, e + 1); // height
+    header.writeUInt16LE(1, e + 4); // colour planes
+    header.writeUInt16LE(32, e + 6); // bits per pixel
+    header.writeUInt32LE(pngs[i].length, e + 8);
+    header.writeUInt32LE(offset, e + 12);
+    offset += pngs[i].length;
+  });
+  fs.writeFileSync(path.join(PUBLIC, 'favicon.ico'), Buffer.concat([header, ...pngs]));
+  console.log('favicon.ico');
 }
 
-// ---------- Icons ----------
-
-// Home-screen icons: full-bleed tile colour (the phone rounds the corners).
-const solid = (size) => `
-  <style>* { margin: 0 } body { width: ${size}px; height: ${size}px; background: #092F35;
-    display: grid; place-items: center; overflow: hidden }</style>
-  ${mark(Math.round(size * 0.78), '')}`;
-shot(solid(180), path.join(PUBLIC, 'apple-touch-icon.png'), 180, 180);
-shot(solid(192), path.join(PUBLIC, 'icon-192.png'), 192, 192);
-shot(solid(512), path.join(PUBLIC, 'icon-512.png'), 512, 512);
-console.log('apple-touch-icon.png, icon-192.png, icon-512.png');
-
-// favicon.ico: the same shape as favicon.svg, PNG images inside an ICO wrapper.
-const sizes = [16, 32, 48];
-const pngs = sizes.map((s) => {
-  const file = path.join(TMP, `fav-${s}.png`);
-  shot(`<style>*{margin:0}body{width:${s}px;height:${s}px;overflow:hidden}</style>${mark(s)}`, file, s, s, true);
-  return fs.readFileSync(file);
-});
-const header = Buffer.alloc(6 + 16 * sizes.length);
-header.writeUInt16LE(0, 0); // reserved
-header.writeUInt16LE(1, 2); // type: icon
-header.writeUInt16LE(sizes.length, 4);
-let offset = header.length;
-sizes.forEach((s, i) => {
-  const e = 6 + 16 * i;
-  header.writeUInt8(s, e); // width
-  header.writeUInt8(s, e + 1); // height
-  header.writeUInt16LE(1, e + 4); // colour planes
-  header.writeUInt16LE(32, e + 6); // bits per pixel
-  header.writeUInt32LE(pngs[i].length, e + 8);
-  header.writeUInt32LE(offset, e + 12);
-  offset += pngs[i].length;
-});
-fs.writeFileSync(path.join(PUBLIC, 'favicon.ico'), Buffer.concat([header, ...pngs]));
-console.log('favicon.ico');
-
-fs.rmSync(TMP, { recursive: true, force: true });
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));

@@ -1,0 +1,42 @@
+# Welqor
+
+> Welqor is a software company in India that designs, builds and looks after websites, mobile apps, custom software and AI tools for businesses anywhere in the world. It is run by two founders, Kavinkumar B (engineering) and Kavinkumar P (AI), who work on every project.
+
+- Prices: a fixed quote in writing before work starts, paid by milestone
+- Ownership: code, designs and accounts belong to the client
+- First step: a free 30-minute call, then a written proposal, with no obligation
+- After launch: 30 days of free fixes, then an optional monthly care plan
+- Hours: Monday to Friday, 9:30 AM to 6:30 PM India time (UTC+5:30)
+- Phone and WhatsApp: +91 83000 83671
+- Email: hello@welqor.in
+
+## Services
+
+- [Website development](https://www.welqor.in/services/website-development): business websites, landing pages and redesigns, 2 to 4 weeks
+- [Ecommerce website development](https://www.welqor.in/services/ecommerce-development): online stores on Shopify or custom built
+- [Web app development](https://www.welqor.in/services/web-app-development): SaaS products, portals, dashboards and booking systems, 6 to 12 weeks
+- [Mobile app development](https://www.welqor.in/services/mobile-app-development): Android and iPhone from one codebase, 8 to 14 weeks
+- [Android app development](https://www.welqor.in/services/android-app-development): Kotlin or Flutter, through Google Play review
+- [iOS app development](https://www.welqor.in/services/ios-app-development): Swift or Flutter, through App Store review
+- [Custom software development](https://www.welqor.in/services/custom-software-development): internal tools built around how a team works, 6 to 16 weeks
+- [ERP software development](https://www.welqor.in/services/erp-software-development): stock, orders, purchasing, production and accounts, one module at a time
+- [CRM development](https://www.welqor.in/services/crm-development): leads, follow-ups and quotes, with WhatsApp
+- [AI development](https://www.welqor.in/services/ai-development): document assistants, invoice reading and voice tools, 3 to 8 weeks
+- [AI chatbot development](https://www.welqor.in/services/ai-chatbot-development): chatbots for WhatsApp and websites
+- [Business process automation](https://www.welqor.in/services/business-automation): connecting tools so data moves on its own
+- [UI and UX design](https://www.welqor.in/services/ui-ux-design): research, prototypes and design systems, 2 to 6 weeks
+
+## Guides
+
+- [How much does a website cost in India?](https://www.welqor.in/guides/website-cost-in-india)
+- [Should you build an Android or iPhone app first?](https://www.welqor.in/guides/android-or-iphone-app-first)
+- [Custom software or ready-made?](https://www.welqor.in/guides/custom-vs-ready-made-software)
+- [Simple chatbot or AI assistant?](https://www.welqor.in/guides/chatbot-or-ai-assistant)
+- [How to choose a software development company](https://www.welqor.in/guides/choose-a-software-company)
+
+## About
+
+- [About the founders](https://www.welqor.in/about)
+- [How we work](https://www.welqor.in/work)
+- [FAQs](https://www.welqor.in/faq)
+- [Contact](https://www.welqor.in/contact)

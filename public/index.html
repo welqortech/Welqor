@@ -12,10 +12,11 @@
     <% if (htmlWebpackPlugin.options.url) { %>
     <link rel="canonical" href="<%- htmlWebpackPlugin.options.url %>" />
     <meta property="og:url" content="<%- htmlWebpackPlugin.options.url %>" />
+    <meta name="robots" content="max-image-preview:large, max-snippet:-1" />
     <% } else { %>
     <meta name="robots" content="noindex" />
     <% } %>
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="<%- htmlWebpackPlugin.options.page.type %>" />
     <meta property="og:site_name" content="Welqor" />
     <meta property="og:title" content="<%- htmlWebpackPlugin.options.page.fullTitle %>" />
     <meta property="og:description" content="<%- htmlWebpackPlugin.options.page.description %>" />
@@ -32,6 +33,9 @@
     <script type="application/ld+json"><%= htmlWebpackPlugin.options.schema %></script>
     <% if (htmlWebpackPlugin.options.verification) { %>
     <meta name="google-site-verification" content="<%- htmlWebpackPlugin.options.verification %>" />
+    <% } %>
+    <% if (htmlWebpackPlugin.options.bingVerification) { %>
+    <meta name="msvalidate.01" content="<%- htmlWebpackPlugin.options.bingVerification %>" />
     <% } %>
     <% if (htmlWebpackPlugin.options.intro) { %>
     <!-- Landing page: keep the pre-rendered page hidden behind the loader's

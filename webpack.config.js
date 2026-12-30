@@ -27,6 +27,7 @@ const BUSINESS = {
   '@type': 'ProfessionalService',
   '@id': `${SITE.url}/#business`,
   name: 'Welqor',
+  slogan: SITE.slogan,
   description: SEO['/'].description,
   url: `${SITE.url}/`,
   logo: `${SITE.url}/icon-512.png`,
@@ -38,7 +39,33 @@ const BUSINESS = {
     addressCountry: SITE.country,
   },
   areaServed: 'Worldwide',
-  founder: SITE.founders.map((name) => ({ '@type': 'Person', name })),
+  founder: SITE.founders.map(({ name, jobTitle }) => ({
+    '@type': 'Person',
+    name,
+    jobTitle,
+    url: `${SITE.url}/about`,
+    worksFor: { '@id': `${SITE.url}/#business` },
+  })),
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    telephone: SITE.phone,
+    email: SITE.email,
+    url: `${SITE.url}/contact`,
+    areaServed: 'Worldwide',
+    availableLanguage: 'English',
+  },
+  // Every service that has its own page.
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: Object.keys(SEO)
+      .filter((r) => r.startsWith('/services/'))
+      .map((r) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: SEO[r].name, url: urlFor(r) },
+      })),
+  },
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
@@ -85,7 +112,12 @@ const schemaFor = (route) => {
 const PAGES = [
   ...Object.entries(SEO).map(([route, page]) => ({
     file: fileFor(route),
-    page: { ...page, fullTitle: fullTitle(page.title), image: ogImageFor(route) },
+    page: {
+      ...page,
+      fullTitle: fullTitle(page.title),
+      image: ogImageFor(route),
+      type: route.startsWith('/guides/') ? 'article' : 'website',
+    },
     url: urlFor(route),
     schema: schemaFor(route),
   })),
@@ -96,6 +128,7 @@ const PAGES = [
       fullTitle: fullTitle('Page not found'),
       description: SEO['/'].description,
       image: ogImageFor('/'),
+      type: 'website',
     },
     url: null,
     schema: schemaFor(null),
@@ -155,6 +188,7 @@ module.exports = (env, argv) => {
             url,
             schema,
             verification: SITE.googleSiteVerification,
+            bingVerification: SITE.bingSiteVerification,
             intro: file === 'index.html', // the intro animation plays on the landing page only
           })
       ),
